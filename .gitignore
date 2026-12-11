@@ -1,0 +1,6 @@
+/target/
+**/*.rs.bk
+.DS_Store
+# exports downloaded while testing the UI
+*.xlsx
+accord-linter-session.json

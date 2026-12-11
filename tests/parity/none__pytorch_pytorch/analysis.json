@@ -1,0 +1,6043 @@
+{
+ "inherit": true,
+ "meta": {
+  "profile": "Dérivé du .clang-tidy",
+  "clang-tidy": "23.1.4",
+  "cfamily": "6.85.0 (build 102562)",
+  "date": "2026-12-02",
+  "cases": 83
+ },
+ "sonar": {
+  "enabled": 170
+ },
+ "tidy": {
+  "enabled": 262,
+  "primary": 252,
+  "forced_silent": 0
+ },
+ "unknown": {
+  "sonar": [],
+  "sonar_params": [],
+  "globs": [
+   "-facebook-hte-RelativeInclude",
+   "hicpp-avoid-goto",
+   "hicpp-exception-baseclass",
+   "readability-static-definition-in-anonymous-namespace readability-string-compare"
+  ],
+  "options": []
+ },
+ "unknown_reasons": {
+  "sonar": {},
+  "sonar_params": {},
+  "globs": {
+   "-facebook-hte-RelativeInclude": "check absent de clang-tidy 23.1.4 ; cette désactivation est sans effet",
+   "hicpp-avoid-goto": "check absent de clang-tidy 23.1.4, la version du catalogue (retiré, remplacé par cppcoreguidelines-avoid-goto) ; une version plus ancienne peut encore le fournir",
+   "hicpp-exception-baseclass": "check absent de clang-tidy 23.1.4, la version du catalogue (retiré, remplacé par bugprone-std-exception-baseclass) ; une version plus ancienne peut encore le fournir",
+   "readability-static-definition-in-anonymous-namespace readability-string-compare": "virgule manquante : plusieurs checks lus comme un seul nom, aucun n'est appliqué"
+  },
+  "options": {}
+ },
+ "suspects": {
+  "sonar": {
+   "cpp:S2253": "modèle de règle : SonarQube n'active pas un modèle, seulement les règles personnalisées créées à partir de lui"
+  },
+  "tidy": {}
+ },
+ "duplicates": [
+  {
+   "a": "cpp:S5820",
+   "b": "modernize-use-bool-literals",
+   "relation": "exact",
+   "note": "Both flag integer literals cast or converted to bool. ; exact maintenu (audit R3, seuil 80 % et au moins 3 lignes compilables par côté) : tidy sur les exemples non conformes Sonar compilables 6/6, Sonar sur les lignes de test compilables et analysées du check 40/44, aucun contre-exemple mesuré",
+   "execution": "confirmé",
+   "measure": {
+    "sonar_own": "6/6",
+    "tidy_on_sonar_nc": "6/6",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "40/44",
+    "sonar_on_tidy_tests_rate": 0.9091,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 44,
+     "tidy_on_sonar_nc": 6
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    }
+   }
+  }
+ ],
+ "overlaps": [
+  {
+   "a": "cpp:M23_003",
+   "b": "bugprone-unused-local-non-trivial-variable",
+   "relation": "partial",
+   "note": "tidy only non-trivial local types; trivial unused vars left to -Wunused-variable",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/8",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 8,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_064",
+   "b": "modernize-use-nullptr",
+   "relation": "partial",
+   "note": "both flag NULL/0 used as null pointer constant. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 71/75",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "71/75",
+    "sonar_on_tidy_tests_rate": 0.9467,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 75,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_089",
+   "b": "modernize-avoid-c-style-cast",
+   "relation": "partial",
+   "note": "tidy flags C-style casts; functional-notation casts T(x) not reliably covered",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "68/68",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 68,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_090",
+   "b": "cppcoreguidelines-pro-type-const-cast",
+   "relation": "partial",
+   "note": "only const_cast (non-strict: removal only); MISRA also covers C-style casts removing cv",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "18/27",
+    "sonar_on_tidy_tests_rate": 0.6667,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 27,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_126",
+   "b": "cppcoreguidelines-avoid-goto",
+   "relation": "partial",
+   "note": "tidy flags all goto except forward jumps out of nested loops: superset of backward jumps",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "2/7",
+    "sonar_on_tidy_tests_rate": 0.2857,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 7,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_135",
+   "b": "misc-anonymous-namespace-in-header",
+   "relation": "partial",
+   "note": "both flag unnamed namespaces in header files. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 0/0",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_152",
+   "b": "clang-analyzer-core.CallAndMessage",
+   "relation": "partial",
+   "note": "uninitialized arguments passed to calls only",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_152",
+   "b": "clang-analyzer-core.uninitialized.Assign",
+   "relation": "partial",
+   "note": "path-sensitive; with core.uninitialized.Branch/UndefReturn/CallAndMessage covers read-before-set",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_152",
+   "b": "clang-analyzer-core.uninitialized.Branch",
+   "relation": "partial",
+   "note": "uninitialized value used in a branch condition only",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_187",
+   "b": "misc-throw-by-value-catch-by-reference",
+   "relation": "partial",
+   "note": "tidy flags throwing pointers but exempts string literals; also has unrelated catch rules",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "5/14",
+    "sonar_on_tidy_tests_rate": 0.3571,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 14,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_196",
+   "b": "misc-throw-by-value-catch-by-reference",
+   "relation": "partial",
+   "note": "catch part matches (flags catch by value/pointer); tidy also enforces throw-by-value",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "3/14",
+    "sonar_on_tidy_tests_rate": 0.2143,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 14,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_201",
+   "b": "bugprone-exception-escape",
+   "relation": "partial",
+   "note": "both flag exceptions escaping noexcept functions; tidy also checks dtors/move/swap/main (implicitly noexcept). Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 43/129",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "43/129",
+    "sonar_on_tidy_tests_rate": 0.3333,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 129,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_218",
+   "b": "modernize-avoid-setjmp-longjmp",
+   "relation": "partial",
+   "note": "tidy flags setjmp/longjmp calls, not the <csetjmp> include itself",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "4/4",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 4,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_239",
+   "b": "bugprone-compare-pointer-to-member-virtual-function",
+   "relation": "partial",
+   "note": "both flag comparing pointers to virtual member functions with anything but nullptr. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 12/12",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "12/12",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 12,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_279",
+   "b": "bugprone-move-forwarding-reference",
+   "relation": "partial",
+   "note": "std::move on a forwarding reference instead of std::forward",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "9/10",
+    "sonar_on_tidy_tests_rate": 0.9,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 10,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_279",
+   "b": "cppcoreguidelines-missing-std-forward",
+   "relation": "partial",
+   "note": "covers forwarding ref not forwarded; not std::forward applied to non-forwarding refs",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "1/20",
+    "sonar_on_tidy_tests_rate": 0.05,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 20,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_280",
+   "b": "bugprone-use-after-move",
+   "relation": "partial",
+   "note": "both flag use of moved-from objects, both accept reinitialization. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 0/0",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_280",
+   "b": "clang-analyzer-cplusplus.Move",
+   "relation": "partial",
+   "note": "path-sensitive use-after-move, narrower default scope (std types)",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_287",
+   "b": "bugprone-standalone-empty",
+   "relation": "partial",
+   "note": "only the empty() part",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_287",
+   "b": "bugprone-unused-return-value",
+   "relation": "partial",
+   "note": "default CheckedFunctions include std::remove/remove_if/unique and string/vector::empty. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 26/45",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "26/45",
+    "sonar_on_tidy_tests_rate": 0.5778,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 45,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_321",
+   "b": "cppcoreguidelines-init-variables",
+   "relation": "partial",
+   "note": "tidy only local variables of built-in/pointer types; MISRA all automatic variables",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "1/1",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 1,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 31
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_329",
+   "b": "cppcoreguidelines-no-malloc",
+   "relation": "partial",
+   "note": "only malloc/calloc/realloc/free; MISRA also placement new, operator new, std::allocator, dtor calls",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/16",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 16,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_330",
+   "b": "bugprone-unused-raii",
+   "relation": "partial",
+   "note": "tidy flags discarded RAII-like temporaries T(x); only types with non-trivial dtor",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "18/18",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 18,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_356",
+   "b": "modernize-avoid-c-arrays",
+   "relation": "partial",
+   "note": "both flag C-style array declarations. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 37/74",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "37/74",
+    "sonar_on_tidy_tests_rate": 0.5,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 74,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_360",
+   "b": "bugprone-dangling-handle",
+   "relation": "partial",
+   "note": "dangling string_view-like handles only",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/28",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 28,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_360",
+   "b": "clang-analyzer-core.StackAddressEscape",
+   "relation": "partial",
+   "note": "stack addresses escaping their scope only",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_360",
+   "b": "clang-analyzer-cplusplus.NewDelete",
+   "relation": "partial",
+   "note": "use-after-delete only",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_394",
+   "b": "cppcoreguidelines-misleading-capture-default-by-value",
+   "relation": "partial",
+   "note": "tidy flags [=] implicitly capturing this; misses [&] and non-transient distinction",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "2/11",
+    "sonar_on_tidy_tests_rate": 0.1818,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 11,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_403",
+   "b": "cppcoreguidelines-avoid-goto",
+   "relation": "partial",
+   "note": "tidy allows forward jumps out of nested loops; MISRA advisory bans all goto",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "5/7",
+    "sonar_on_tidy_tests_rate": 0.7143,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 7,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1000",
+   "b": "misc-anonymous-namespace-in-header",
+   "relation": "partial",
+   "note": "both flag unnamed namespaces in headers. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/1, tidy sur ces exemples 0/1, Sonar sur les tests du check 0/0",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1035",
+   "b": "bugprone-std-exception-baseclass",
+   "relation": "partial",
+   "note": "Flags any thrown type not derived from std::exception; pointers caught as a side effect (superset)",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1035",
+   "b": "misc-throw-by-value-catch-by-reference",
+   "relation": "partial",
+   "note": "Tidy flags throw expressions of pointer type (throw by value), same defect. Rétrogradé exact -> partial (audit R1) : le check signale aussi la capture d'exception par valeur (partie de S1044) : S1035 n'en couvre que le throw de pointeur ; exécution : Sonar sur ses exemples non conformes 2/2, tidy sur ces exemples 2/2, Sonar sur les tests du check 5/14",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "5/14",
+    "sonar_on_tidy_tests_rate": 0.3571,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 14,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S1036",
+   "b": "cppcoreguidelines-avoid-goto",
+   "relation": "partial",
+   "note": "Flags gotos (except forward out of nested loops) broadly; no check for jumps into blocks or switch into blocks",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/7",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 7,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 4,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1044",
+   "b": "misc-throw-by-value-catch-by-reference",
+   "relation": "partial",
+   "note": "Tidy flags catching class-type exceptions by value; same defect. Rétrogradé exact -> partial (audit R1) : le check signale aussi le throw de pointeur (partie de S1035) : S1044 n'en couvre que la capture par valeur ; équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/1, tidy sur ces exemples 0/1, Sonar sur les tests du check 3/14",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "3/14",
+    "sonar_on_tidy_tests_rate": 0.2143,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 14,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1048",
+   "b": "bugprone-exception-escape",
+   "relation": "partial",
+   "note": "Tidy finds exceptions escaping noexcept dtors (interprocedural); skips dtors declared noexcept(false)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "1/1",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "1/129",
+    "sonar_on_tidy_tests_rate": 0.0078,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 129,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S1051",
+   "b": "modernize-deprecated-headers",
+   "relation": "partial",
+   "note": "MISRA 18-0-1 forbids <xxx.h> C headers; tidy flags them and suggests <cxxx> equivalents. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 98/98",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "97/97",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 97,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 1
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1066",
+   "b": "readability-redundant-nested-if",
+   "relation": "partial",
+   "note": "Both flag nested ifs without else that can be merged with &&. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/2, tidy sur ces exemples 0/2, Sonar sur les tests du check 3/31",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "3/31",
+    "sonar_on_tidy_tests_rate": 0.0968,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 31,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S108",
+   "b": "bugprone-empty-catch",
+   "relation": "partial",
+   "note": "Covers only empty catch blocks; Sonar covers all nested empty blocks",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/2",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 2,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1081",
+   "b": "bugprone-unsafe-functions",
+   "relation": "partial",
+   "note": "Flags gets/strcpy/sprintf... with safer (Annex K) replacements; function lists differ",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/18",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 18,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1110",
+   "b": "readability-redundant-parentheses",
+   "relation": "partial",
+   "note": "Tidy flags double parens and parens around literals/names only; Sonar flags more redundant forms",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "26/30",
+    "sonar_on_tidy_tests_rate": 0.8667,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 30,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 4,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1116",
+   "b": "bugprone-suspicious-semicolon",
+   "relation": "partial",
+   "note": "Only stray ';' bodies of if/for/while; Sonar flags any empty statement",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/3",
+    "tidy_on_sonar_nc": "0/3",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "8/8",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 8,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1121",
+   "b": "bugprone-assignment-in-if-condition",
+   "relation": "partial",
+   "note": "Only assignments within if conditions (subset)",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "2/8",
+    "sonar_on_tidy_tests_rate": 0.25,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 8,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1121",
+   "b": "bugprone-assignment-in-selection-statement",
+   "relation": "partial",
+   "note": "Only assignments in if/while/do/for/?: conditions; Sonar flags any sub-expression",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "3/4",
+    "sonar_on_tidy_tests_rate": 0.75,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 4,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1155",
+   "b": "readability-container-size-empty",
+   "relation": "partial",
+   "note": "Both flag size()==0/length() emptiness tests; suggest empty() ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 1/1 (100 %), Sonar sur les lignes de test du check 25/134 (19 %)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "1/1",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "25/134",
+    "sonar_on_tidy_tests_rate": 0.1866,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 134,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S1231",
+   "b": "cppcoreguidelines-no-malloc",
+   "relation": "partial",
+   "note": "Both flag malloc/calloc/realloc/free in C++. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/2, tidy sur ces exemples 0/2, Sonar sur les tests du check 13/16",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "13/16",
+    "sonar_on_tidy_tests_rate": 0.8125,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 16,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1232",
+   "b": "bugprone-shared-ptr-array-mismatch",
+   "relation": "partial",
+   "note": "Only shared_ptr<T> initialized with new T[] (subset)",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/16",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 16,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 6,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1232",
+   "b": "bugprone-unique-ptr-array-mismatch",
+   "relation": "partial",
+   "note": "Only unique_ptr<T> initialized with new T[] (subset)",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/17",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 17,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 6,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1235",
+   "b": "cppcoreguidelines-virtual-class-destructor",
+   "relation": "partial",
+   "note": "Both require dtor of polymorphic base to be public virtual or protected non-virtual ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 1/1 (100 %), Sonar sur les lignes de test du check 10/24 (42 %)",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "10/24",
+    "sonar_on_tidy_tests_rate": 0.4167,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 24,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1236",
+   "b": "misc-unconventional-assign-operator",
+   "relation": "partial",
+   "note": "Tidy requires Class& return (non-const) and return *this; same defect ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 9/10 (90 %), Sonar sur les lignes de test du check 7/17 (41 %)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "7/17",
+    "sonar_on_tidy_tests_rate": 0.4118,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 17,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 8,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S1238",
+   "b": "performance-unnecessary-value-param",
+   "relation": "partial",
+   "note": "Flags expensive-to-copy by-value params not modified; Sonar uses size/polymorphism heuristic",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "38/61",
+    "sonar_on_tidy_tests_rate": 0.623,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 61,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1242",
+   "b": "bugprone-derived-method-shadowing-base-method",
+   "relation": "partial",
+   "note": "Only same-signature public non-template hiding; Sonar also flags overload-based hiding",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "1/8",
+    "sonar_on_tidy_tests_rate": 0.125,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 8,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1265",
+   "b": "misc-new-delete-overloads",
+   "relation": "partial",
+   "note": "Both flag operator new overloads without matching operator delete (DCL54-CPP) ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 1/2 (50 %), Sonar sur les lignes de test du check 7/9 (78 %)",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "7/9",
+    "sonar_on_tidy_tests_rate": 0.7778,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 9,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1270",
+   "b": "modernize-redundant-void-arg",
+   "relation": "partial",
+   "note": "Both flag (void) parameter lists in C++. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 82/98",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "82/98",
+    "sonar_on_tidy_tests_rate": 0.8367,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 98,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S131",
+   "b": "bugprone-switch-missing-default-case",
+   "relation": "partial",
+   "note": "Tidy skips enum switches; Sonar requires default even when all enum values are covered",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "3/3",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 3,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1481",
+   "b": "bugprone-unused-local-non-trivial-variable",
+   "relation": "partial",
+   "note": "Tidy only non-trivial types; trivial unused locals are left to clang -Wunused-variable",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/8",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 8,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S1699",
+   "b": "clang-analyzer-cplusplus.PureVirtualCall",
+   "relation": "partial",
+   "note": "Subset: only pure virtual calls from ctor/dtor",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "0/2",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1709",
+   "b": "misc-explicit-constructor",
+   "relation": "partial",
+   "note": "Both require explicit on single-arg ctors and conversion operators ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 2/2 (100 %), Sonar sur les lignes de test du check 10/17 (59 %)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "10/17",
+    "sonar_on_tidy_tests_rate": 0.5882,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 17,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S1764",
+   "b": "misc-redundant-expression",
+   "relation": "partial",
+   "note": "Both flag identical operands on both sides of binary operators ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 6/6 (100 %), Sonar sur les lignes de test du check 63/305 (21 %), contre-exemple mesuré : knowledge/cases/s1764-redundant-expression",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "6/6",
+    "tidy_on_sonar_nc": "6/6",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "63/81",
+    "sonar_on_tidy_tests_rate": 0.7778,
+    "counter_examples": [
+     "s1764-redundant-expression"
+    ],
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 81,
+     "tidy_on_sonar_nc": 6
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 224,
+     "tidy_tests_not_compiling": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1854",
+   "b": "clang-analyzer-deadcode.DeadStores",
+   "relation": "partial",
+   "note": "Both flag dead stores; tidy only intra-procedural. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 8/8, tidy sur ces exemples 8/8, Sonar sur les tests du check 0/0",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "8/8",
+    "tidy_on_sonar_nc": "8/8",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 8
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1871",
+   "b": "bugprone-branch-clone",
+   "relation": "partial",
+   "note": "Tidy flags all identical branches; Sonar exempts single-line ones unless all branches match",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "1/111",
+    "sonar_on_tidy_tests_rate": 0.009,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 111,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1905",
+   "b": "modernize-avoid-c-style-cast",
+   "relation": "partial",
+   "note": "Flags all C-style casts; also reports redundant same-type ones",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "10/68",
+    "sonar_on_tidy_tests_rate": 0.1471,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 68,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S1905",
+   "b": "readability-redundant-casting",
+   "relation": "partial",
+   "note": "Both flag casts to the same type ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 2/2 (100 %), Sonar sur les lignes de test du check 8/28 (29 %)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "8/28",
+    "sonar_on_tidy_tests_rate": 0.2857,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 28,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S1909",
+   "b": "cppcoreguidelines-avoid-goto",
+   "relation": "partial",
+   "note": "Superset: flags all goto except forward jumps out of loops; Sonar only jumps into blocks",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/7",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 7,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1911",
+   "b": "bugprone-unsafe-functions",
+   "relation": "partial",
+   "note": "Covers asctime, bcmp, bzero, getpw, vfork etc.; not full Sonar obsolete POSIX list",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/18",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 18,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1913",
+   "b": "bugprone-sizeof-expression",
+   "relation": "partial",
+   "note": "Tidy detects sizeof(sizeof(...)) among other sizeof misuses. Rétrogradé exact -> partial (audit R1) : le check couvre bien d'autres usages de sizeof que sizeof(sizeof(...)) : sur-ensemble ; exécution : Sonar sur ses exemples non conformes 1/1, tidy sur ces exemples 1/1, Sonar sur les tests du check 1/151",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "1/63",
+    "sonar_on_tidy_tests_rate": 0.0159,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 63,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 88,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S2107",
+   "b": "cppcoreguidelines-pro-type-member-init",
+   "relation": "partial",
+   "note": "Flags ctors leaving members uninitialised; also requires init of all, incl. trivially-defaulted",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "0/7",
+    "tidy_on_sonar_nc": "3/7",
+    "tidy_on_sonar_nc_rate": 0.4286,
+    "sonar_on_tidy_tests": "0/55",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 55,
+     "tidy_on_sonar_nc": 7
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S2123",
+   "b": "clang-analyzer-deadcode.DeadStores",
+   "relation": "partial",
+   "note": "Reports useless post-increment as dead store in some cases (e.g. return i++)",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S2193",
+   "b": "bugprone-float-loop-counter",
+   "relation": "partial",
+   "note": "Both flag floating-point loop counters (FLP30-C). Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 0/0",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S2245",
+   "b": "misc-predictable-rand",
+   "relation": "partial",
+   "note": "Flags rand()/std::rand only; Sonar also flags std <random> engines in security contexts",
+   "execution": "échantillon insuffisant",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "1/1",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "3/3",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 3,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S2259",
+   "b": "clang-analyzer-core.NullDereference",
+   "relation": "partial",
+   "note": "both path-sensitive null pointer dereference detection. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 3/6, tidy sur ces exemples 3/6, Sonar sur les tests du check 0/0",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "3/3",
+    "tidy_on_sonar_nc": "3/3",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S2303",
+   "b": "modernize-use-noexcept",
+   "relation": "partial",
+   "note": "both flag dynamic exception specifications throw(...); tidy rewrites to noexcept ; ramené à partial (audit R3, exact exige au moins 3 lignes compilables par côté, taux >= 80 %) : tidy sur les exemples non conformes Sonar compilables 2/2, Sonar sur les lignes de test compilables et analysées du check 38/45 ; statut échantillon insuffisant",
+   "execution": "échantillon insuffisant",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "38/45",
+    "sonar_on_tidy_tests_rate": 0.8444,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 45,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S2324",
+   "b": "modernize-avoid-c-arrays",
+   "relation": "partial",
+   "note": "superset: flags all C-style arrays incl. flexible array members",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/74",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 74,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S2486",
+   "b": "bugprone-empty-catch",
+   "relation": "partial",
+   "note": "flags empty catch blocks; Sonar also wants handling/logging in general",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "2/2",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 2,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S2583",
+   "b": "bugprone-redundant-branch-condition",
+   "relation": "partial",
+   "note": "only nested re-checks of an unchanged condition",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/43",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 43,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S2583",
+   "b": "misc-redundant-expression",
+   "relation": "partial",
+   "note": "finds always-true/false expressions syntactically; Sonar is path-sensitive",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/81",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 81,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 224,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S2637",
+   "b": "clang-analyzer-core.NonNullParamChecker",
+   "relation": "partial",
+   "note": "covers null to nonnull params; not returns_nonnull results",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "4/4",
+    "tidy_on_sonar_nc": "3/4",
+    "tidy_on_sonar_nc_rate": 0.75,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 4
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3135",
+   "b": "bugprone-sizeof-expression",
+   "relation": "partial",
+   "note": "sizeof(this), sizeof(char*) and WarnOnSizeOfPointer; array-parameter decay is -Wsizeof-array-argument",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "4/63",
+    "sonar_on_tidy_tests_rate": 0.0635,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 63,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 88,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3230",
+   "b": "cppcoreguidelines-prefer-member-initializer",
+   "relation": "partial",
+   "note": "[cas exécuté knowledge/cases/s3230-prefer-member-initializer : verdict not_reproduced (non testé tel qu'écrit), avec témoin positif] flags ctor-body assignments that belong in the init list ; mesuré (knowledge/cases/s3230-prefer-member-initializer) : S3230 signale déjà l'affectation dans le constructeur et signale encore le résultat du correctif (liste d'initialisation avec une constante) ; l'initialiseur dans la classe satisfait les deux : S3230 plus strict, pas de conflit (clang-tidy 23.1.4, CFamily 6.85.0, verify 2026-12-01)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "1/1",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "22/33",
+    "sonar_on_tidy_tests_rate": 0.6667,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 33,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S3230",
+   "b": "modernize-use-default-member-init",
+   "relation": "partial",
+   "note": "moves constant init-list values to in-class initializers",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "61/127",
+    "sonar_on_tidy_tests_rate": 0.4803,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 127,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S3470",
+   "b": "bugprone-std-namespace-modification",
+   "relation": "partial",
+   "note": "both flag additions to namespace std (cert DCL58-CPP). Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 2/2, tidy sur ces exemples 2/2, Sonar sur les tests du check 0/25",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "0/25",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 25,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S3471",
+   "b": "modernize-use-override",
+   "relation": "partial",
+   "note": "flags overriding functions using virtual instead of override/final. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/1, tidy sur ces exemples 0/1, Sonar sur les tests du check 68/77",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "68/77",
+    "sonar_on_tidy_tests_rate": 0.8831,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 77,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3490",
+   "b": "modernize-use-equals-default",
+   "relation": "partial",
+   "note": "flags trivial special-member bodies; Sonar also flags hand-written memberwise copy",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "56/60",
+    "sonar_on_tidy_tests_rate": 0.9333,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 60,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3518",
+   "b": "clang-analyzer-core.DivideZero",
+   "relation": "partial",
+   "note": "both path-sensitive division by zero. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 2/2, tidy sur ces exemples 2/2, Sonar sur les tests du check 0/0",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3520",
+   "b": "clang-analyzer-cplusplus.NewDelete",
+   "relation": "partial",
+   "note": "double delete for new/delete memory",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 4,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3529",
+   "b": "clang-analyzer-cplusplus.NewDelete",
+   "relation": "partial",
+   "note": "use after delete",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3562",
+   "b": "bugprone-switch-missing-default-case",
+   "relation": "partial",
+   "note": "non-enum switches without default; enum coverage is -Wswitch",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "3/3",
+    "tidy_on_sonar_nc": "1/3",
+    "tidy_on_sonar_nc_rate": 0.3333,
+    "sonar_on_tidy_tests": "3/3",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 3,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3562",
+   "b": "bugprone-unhandled-code-paths",
+   "relation": "partial",
+   "note": "switch without default (non-enum); enum part left to -Wswitch",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "3/3",
+    "tidy_on_sonar_nc": "1/3",
+    "tidy_on_sonar_nc_rate": 0.3333,
+    "sonar_on_tidy_tests": "6/9",
+    "sonar_on_tidy_tests_rate": 0.6667,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 9,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3576",
+   "b": "modernize-use-override",
+   "relation": "partial",
+   "note": "removes virtual on overriding functions; new virtual in final class not flagged",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "0/77",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 77,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S3584",
+   "b": "clang-analyzer-cplusplus.NewDeleteLeaks",
+   "relation": "partial",
+   "note": "leaks of new-allocated memory",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 7,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3590",
+   "b": "clang-analyzer-cplusplus.NewDelete",
+   "relation": "partial",
+   "note": "delete of non-heap memory",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 9,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3608",
+   "b": "cppcoreguidelines-misleading-capture-default-by-value",
+   "relation": "partial",
+   "note": "only [=] capturing this; Sonar flags all default captures",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/11",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 11,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3624",
+   "b": "cppcoreguidelines-special-member-functions",
+   "relation": "partial",
+   "note": "both enforce consistent special members (C.21); tidy only all-or-none, Sonar checks specific logical patterns",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "5/30",
+    "sonar_on_tidy_tests_rate": 0.1667,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 30,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3628",
+   "b": "modernize-raw-string-literal",
+   "relation": "partial",
+   "note": "both suggest raw string literals for strings with many escapes ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 4/4 (100 %), Sonar sur les lignes de test du check 4/18 (22 %)",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "4/18",
+    "sonar_on_tidy_tests_rate": 0.2222,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 18,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 4,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3654",
+   "b": "bugprone-exception-escape",
+   "relation": "partial",
+   "note": "flags destructors that actually throw; ignores explicit noexcept(false)",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "0/2",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/129",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 129,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S3654",
+   "b": "bugprone-unsafe-to-allow-exceptions",
+   "relation": "partial",
+   "note": "flags destructors marked noexcept(false), as Sonar does; also covers move ops, swap, main",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "1/2",
+    "tidy_on_sonar_nc_rate": 0.5,
+    "sonar_on_tidy_tests": "2/13",
+    "sonar_on_tidy_tests_rate": 0.1538,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 13,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S3654",
+   "b": "performance-noexcept-destructor",
+   "relation": "partial",
+   "note": "only noexcept(expr) evaluating false, not literal noexcept(false)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "0/2",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "4/13",
+    "sonar_on_tidy_tests_rate": 0.3077,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 13,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S3696",
+   "b": "bugprone-std-exception-baseclass",
+   "relation": "partial",
+   "note": "tidy requires std::exception base (stricter); Sonar flags only non-class/non-exception types",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 4,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3728",
+   "b": "bugprone-suspicious-missing-comma",
+   "relation": "partial",
+   "note": "only implicit concatenation inside initializer lists, heuristically",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "0/2",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "2/4",
+    "sonar_on_tidy_tests_rate": 0.5,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 4,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S3743",
+   "b": "bugprone-exception-escape",
+   "relation": "partial",
+   "note": "flags noexcept functions that may throw, incl. interprocedural; also destructors/move/swap",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "42/129",
+    "sonar_on_tidy_tests_rate": 0.3256,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 129,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3807",
+   "b": "clang-analyzer-core.NonNullParamChecker",
+   "relation": "partial",
+   "note": "null passed to nonnull-attributed params; Sonar also checks other domain errors",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S3923",
+   "b": "bugprone-branch-clone",
+   "relation": "partial",
+   "note": "tidy flags any repeated branch (superset); Sonar only when all branches identical",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "53/111",
+    "sonar_on_tidy_tests_rate": 0.4775,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 111,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S4962",
+   "b": "modernize-use-nullptr",
+   "relation": "partial",
+   "note": "both flag NULL/0 used as null pointer ; ramené à partial (audit R3, exact exige au moins 3 lignes compilables par côté, taux >= 80 %) : tidy sur les exemples non conformes Sonar compilables 0/0, Sonar sur les lignes de test compilables et analysées du check 70/75 (exclues : 2 ligne(s) d'exemple Sonar non compilable(s)) ; statut sous le seuil",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "70/75",
+    "sonar_on_tidy_tests_rate": 0.9333,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 75,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S4997",
+   "b": "modernize-replace-auto-ptr",
+   "relation": "partial",
+   "note": "both flag std::auto_ptr. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/2, tidy sur ces exemples 0/2, Sonar sur les tests du check 51/57",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "51/57",
+    "sonar_on_tidy_tests_rate": 0.8947,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 57,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S4999",
+   "b": "bugprone-raw-memory-call-on-non-trivial-type",
+   "relation": "partial",
+   "note": "CERT OOP57; non-trivial types, also memcmp/strcpy; overlaps",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "6/12",
+    "sonar_on_tidy_tests_rate": 0.5,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 12,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S4999",
+   "b": "bugprone-undefined-memory-manipulation",
+   "relation": "partial",
+   "note": "memset/memcpy/memmove on non-trivially-copyable types. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/1, tidy sur ces exemples 0/1, Sonar sur les tests du check 23/31",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "23/31",
+    "sonar_on_tidy_tests_rate": 0.7419,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 31,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5000",
+   "b": "bugprone-raw-memory-call-on-non-trivial-type",
+   "relation": "partial",
+   "note": "memcmp on non-trivial types only, no padding check",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "1/12",
+    "sonar_on_tidy_tests_rate": 0.0833,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 12,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5000",
+   "b": "bugprone-suspicious-memory-comparison",
+   "relation": "partial",
+   "note": "memcmp on non-standard-layout or padded types. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/2, tidy sur ces exemples 0/2, Sonar sur les tests du check 0/13",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 13,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5018",
+   "b": "performance-noexcept-move-constructor",
+   "relation": "partial",
+   "note": "move ctor/assignment part; with performance-noexcept-swap covers Sonar fully",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/3",
+    "tidy_on_sonar_nc": "2/3",
+    "tidy_on_sonar_nc_rate": 0.6667,
+    "sonar_on_tidy_tests": "18/30",
+    "sonar_on_tidy_tests_rate": 0.6,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 30,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5018",
+   "b": "performance-noexcept-swap",
+   "relation": "partial",
+   "note": "swap part; with performance-noexcept-move-constructor covers Sonar fully",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/3",
+    "tidy_on_sonar_nc": "1/3",
+    "tidy_on_sonar_nc_rate": 0.3333,
+    "sonar_on_tidy_tests": "7/18",
+    "sonar_on_tidy_tests_rate": 0.3889,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 18,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5019",
+   "b": "cppcoreguidelines-misleading-capture-default-by-value",
+   "relation": "partial",
+   "note": "flags [=] implicitly capturing this; Sonar also flags [&] capturing this",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/11",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 11,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5020",
+   "b": "misc-predictable-rand",
+   "relation": "partial",
+   "note": "flags std::rand only; Sonar also srand and random_shuffle",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "3/3",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 3,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5020",
+   "b": "modernize-replace-random-shuffle",
+   "relation": "partial",
+   "note": "random_shuffle part only",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "4/4",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 4,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5025",
+   "b": "cppcoreguidelines-no-malloc",
+   "relation": "partial",
+   "note": "malloc/free family only",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/16",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 16,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5184",
+   "b": "bugprone-unused-raii",
+   "relation": "partial",
+   "note": "both flag RAII objects created as unnamed temporaries. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/1, tidy sur ces exemples 0/1, Sonar sur les tests du check 11/18",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "11/18",
+    "sonar_on_tidy_tests_rate": 0.6111,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 18,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5262",
+   "b": "clang-analyzer-core.NullDereference",
+   "relation": "partial",
+   "note": "reports null deref incl. forming reference to null; superset of Sonar",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5272",
+   "b": "bugprone-use-after-move",
+   "relation": "partial",
+   "note": "Both flag use of a moved-from object; tidy AST flow-sensitive, Sonar similar scope. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 2/4, tidy sur ces exemples 2/4, Sonar sur les tests du check 0/0",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5272",
+   "b": "clang-analyzer-cplusplus.Move",
+   "relation": "partial",
+   "note": "Path-sensitive use-after-move; finds subset/different paths vs Sonar",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5276",
+   "b": "bugprone-narrowing-conversions",
+   "relation": "partial",
+   "note": "Both flag implicit narrowing (float->int, wider->narrower); options tune scope ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 1/2 (50 %), Sonar sur les lignes de test du check 23/114 (20 %)",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "23/27",
+    "sonar_on_tidy_tests_rate": 0.8519,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 27,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 87,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5278",
+   "b": "bugprone-sizeof-expression",
+   "relation": "partial",
+   "note": "Catches sizeof(ptr) misuse in size args; Sonar checks size vs object sizes more broadly",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/63",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 63,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 88,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5283",
+   "b": "clang-analyzer-core.VLASize",
+   "relation": "partial",
+   "note": "Both flag VLA size zero/negative/undefined (ARR32-C). Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 1/1, tidy sur ces exemples 0/1, Sonar sur les tests du check 0/0",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5303",
+   "b": "modernize-avoid-c-style-cast",
+   "relation": "partial",
+   "note": "Flags C-style casts, not functional-notation casts",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "68/68",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 68,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5311",
+   "b": "bugprone-float-loop-counter",
+   "relation": "partial",
+   "note": "Covers float counter half; single-loop-counter requirement unchecked",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5356",
+   "b": "bugprone-casting-through-void",
+   "relation": "partial",
+   "note": "Covers the indirect cast via void* case",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "16/20",
+    "sonar_on_tidy_tests_rate": 0.8,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 20,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5357",
+   "b": "performance-no-int-to-ptr",
+   "relation": "partial",
+   "note": "Flags int->pointer casts; not void*->T* conversions",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "2/2",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 2,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5404",
+   "b": "bugprone-spuriously-wake-up-functions",
+   "relation": "partial",
+   "note": "Tidy accepts wait() inside predicate loop; Sonar wants predicate overload",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "1/3",
+    "sonar_on_tidy_tests_rate": 0.3333,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 3,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5415",
+   "b": "performance-move-const-arg",
+   "relation": "partial",
+   "note": "Both flag std::move on const objects/trivially-copyable or into const& params ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 3/3 (100 %), Sonar sur les lignes de test du check 32/56 (57 %)",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "32/56",
+    "sonar_on_tidy_tests_rate": 0.5714,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 56,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5417",
+   "b": "bugprone-move-forwarding-reference",
+   "relation": "partial",
+   "note": "Covers std::move on forwarding refs; not std::forward on rvalue refs",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "9/10",
+    "sonar_on_tidy_tests_rate": 0.9,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 10,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 4,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5425",
+   "b": "cppcoreguidelines-missing-std-forward",
+   "relation": "partial",
+   "note": "Both flag forwarding-reference params not passed through std::forward. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 13/20",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "13/20",
+    "sonar_on_tidy_tests_rate": 0.65,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 20,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5500",
+   "b": "cppcoreguidelines-rvalue-reference-param-not-moved",
+   "relation": "partial",
+   "note": "Both flag rvalue-ref params never std::move'd (F.18). Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/4, tidy sur ces exemples 0/4, Sonar sur les tests du check 28/41",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "28/41",
+    "sonar_on_tidy_tests_rate": 0.6829,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 41,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 4,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5502",
+   "b": "bugprone-multiple-new-in-one-expression",
+   "relation": "partial",
+   "note": "Covers multiple new in one expression; Sonar also other allocations e.g. shared_ptr(new)",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 38,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5523",
+   "b": "cppcoreguidelines-init-variables",
+   "relation": "partial",
+   "note": "Tidy flags uninitialized trivial locals; Sonar also later-assigned-then-used patterns",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "1/1",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 1,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 31
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5553",
+   "b": "bugprone-dangling-handle",
+   "relation": "partial",
+   "note": "Tidy covers dangling string_view/span-like handles from temporaries; Sonar covers any ref/pointer to a temporary.",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "3/3",
+    "tidy_on_sonar_nc": "0/3",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "12/28",
+    "sonar_on_tidy_tests_rate": 0.4286,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 28,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5553",
+   "b": "clang-analyzer-cplusplus.InnerPointer",
+   "relation": "partial",
+   "note": "Analyzer flags use of c_str()/data() after the owner is destroyed; that is one subset of Sonar's case.",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "3/3",
+    "tidy_on_sonar_nc": "0/3",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5566",
+   "b": "modernize-loop-convert",
+   "relation": "partial",
+   "note": "Tidy only turns index/iterator loops into range-for; Sonar also asks for STL algorithms.",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "4/4",
+    "tidy_on_sonar_nc": "2/4",
+    "tidy_on_sonar_nc_rate": 0.5,
+    "sonar_on_tidy_tests": "47/278",
+    "sonar_on_tidy_tests_rate": 0.1691,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 278,
+     "tidy_on_sonar_nc": 4
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5801",
+   "b": "bugprone-unsafe-functions",
+   "relation": "partial",
+   "note": "Flags strcpy/wcscpy only when Annex K is available (suggests strcpy_s).",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/18",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 18,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5812",
+   "b": "modernize-concat-nested-namespaces",
+   "relation": "partial",
+   "note": "Both suggest namespace a::b {} for nested namespaces (C++17).. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 1/2, tidy sur ces exemples 1/2, Sonar sur les tests du check 0/0",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "1/2",
+    "tidy_on_sonar_nc": "1/2",
+    "tidy_on_sonar_nc_rate": 0.5,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5813",
+   "b": "bugprone-unsafe-functions",
+   "relation": "partial",
+   "note": "Flags strlen/wcslen only with Annex K (strnlen_s); Sonar flags them unconditionally.",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/18",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 18,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5814",
+   "b": "bugprone-unsafe-functions",
+   "relation": "partial",
+   "note": "Flags strcat/wcscat only when Annex K is available.",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/18",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 18,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5815",
+   "b": "bugprone-unsafe-functions",
+   "relation": "partial",
+   "note": "Flags strncat/wcsncat only when Annex K is available.",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/18",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 18,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5816",
+   "b": "bugprone-not-null-terminated-result",
+   "relation": "partial",
+   "note": "Tidy finds strncpy/memcpy calls whose length leaves no terminator; Sonar flags strncpy without explicit termination.",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/24",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 24,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5816",
+   "b": "bugprone-unsafe-functions",
+   "relation": "partial",
+   "note": "Flags strncpy/wcsncpy only when Annex K is available.",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/18",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 18,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5912",
+   "b": "cppcoreguidelines-slicing",
+   "relation": "partial",
+   "note": "Both flag copying a derived object into a base value. ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 1/2 (50 %), Sonar sur les lignes de test du check 10/10 (100 %)",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "10/10",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 10,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5945",
+   "b": "modernize-avoid-c-arrays",
+   "relation": "partial",
+   "note": "Both flag C-style array declarations and suggest std::array/vector. ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 1/1 (100 %), Sonar sur les lignes de test du check 39/74 (53 %)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "1/1",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "39/74",
+    "sonar_on_tidy_tests_rate": 0.527,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 74,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S5946",
+   "b": "performance-avoid-endl",
+   "relation": "partial",
+   "note": "Both flag std::endl and suggest '\\n'.. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/3, tidy sur ces exemples 0/3, Sonar sur les tests du check 31/50",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "31/50",
+    "sonar_on_tidy_tests_rate": 0.62,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 50,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5950",
+   "b": "modernize-make-shared",
+   "relation": "partial",
+   "note": "Both flag shared_ptr<T>(new T) and suggest make_shared.. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/2, tidy sur ces exemples 0/2, Sonar sur les tests du check 1/46",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "1/46",
+    "sonar_on_tidy_tests_rate": 0.0217,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 46,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5950",
+   "b": "modernize-make-unique",
+   "relation": "partial",
+   "note": "Both flag unique_ptr<T>(new T) and suggest make_unique.. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/2, tidy sur ces exemples 0/2, Sonar sur les tests du check 64/126",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "64/126",
+    "sonar_on_tidy_tests_rate": 0.5079,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 126,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5995",
+   "b": "modernize-avoid-bind",
+   "relation": "partial",
+   "note": "Both flag std::bind/boost::bind and suggest lambdas.. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/2, tidy sur ces exemples 0/2, Sonar sur les tests du check 0/54",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/54",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 54,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S6003",
+   "b": "modernize-use-emplace",
+   "relation": "partial",
+   "note": "Both flag push_back/push of a temporary in sequence containers.. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 3/3, tidy sur ces exemples 3/3, Sonar sur les tests du check 0/179",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/179",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 179,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S6005",
+   "b": "modernize-use-structured-binding",
+   "relation": "partial",
+   "note": "Tidy flags decomposing pairs via .first/.second or std::tie; Sonar covers any decomposable type.",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "29/42",
+    "sonar_on_tidy_tests_rate": 0.6905,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 42,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S6011",
+   "b": "modernize-use-emplace",
+   "relation": "partial",
+   "note": "Flags emplace_back(T(args)) and make_pair inside emplace; Sonar also covers make_unique/make_shared and others.",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "0/4",
+    "tidy_on_sonar_nc": "1/4",
+    "tidy_on_sonar_nc_rate": 0.25,
+    "sonar_on_tidy_tests": "0/179",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 179,
+     "tidy_on_sonar_nc": 4
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S6013",
+   "b": "modernize-unary-static-assert",
+   "relation": "partial",
+   "note": "Tidy flags only empty-message static_assert; Sonar also flags messages that repeat the expr.",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "1/1",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 1,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S6015",
+   "b": "modernize-use-uncaught-exceptions",
+   "relation": "partial",
+   "note": "Both flag std::uncaught_exception and suggest uncaught_exceptions.. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/1, tidy sur ces exemples 0/1, Sonar sur les tests du check 4/10",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "4/10",
+    "sonar_on_tidy_tests_rate": 0.4,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 10,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S6020",
+   "b": "modernize-type-traits",
+   "relation": "partial",
+   "note": "Both rewrite trait<T>::type/::value into _t/_v.. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/2, tidy sur ces exemples 0/2, Sonar sur les tests du check 11/24",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "11/24",
+    "sonar_on_tidy_tests_rate": 0.4583,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 24,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S6032",
+   "b": "performance-for-range-copy",
+   "relation": "partial",
+   "note": "Range-for copies of expensive types; covers the loop-variable case of Sonar.",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/16",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 16,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S6032",
+   "b": "performance-unnecessary-copy-initialization",
+   "relation": "partial",
+   "note": "Flags const auto x = expensive copy when const ref would do; Sonar is limited to the auto placeholder.",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/80",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 80,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S6045",
+   "b": "modernize-use-transparent-functors",
+   "relation": "partial",
+   "note": "reclassé none -> partial (audit R2 E6) : sur std::map<std::string, int, std::less<std::string>> les deux se déclenchent ; sur std::map<std::string, int> (comparateur implicite) seul S6045 se déclenche ; std::less<> satisfait les deux (knowledge/cases/s6045-transparent-functors) ; clang-tidy ne signale pas le même type écrit dans un paramètre const& (clang-tidy 23.1.4, CFamily 6.85.0, verify 2026-12-01)",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/9",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "counter_examples": [
+     "s6045-transparent-functors"
+    ],
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 9,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S6164",
+   "b": "modernize-use-std-numbers",
+   "relation": "partial",
+   "note": "Both flag hardcoded math constants (pi, e, sqrt2...) replaceable by C++20 <numbers>. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/1, tidy sur ces exemples 0/1, Sonar sur les tests du check 18/105",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "0/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "18/105",
+    "sonar_on_tidy_tests_rate": 0.1714,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 105,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S6223",
+   "b": "bugprone-unused-return-value",
+   "relation": "partial",
+   "note": "Default CheckedFunctions include std::remove, remove_if, unique. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/3, tidy sur ces exemples 0/3, Sonar sur les tests du check 23/45 ; l'alias cert-err33-c a d'autres valeurs par défaut : knowledge/cases/param-s6223-cert-err33-c (clang-tidy 23.1.4, CFamily 6.85.0), std::remove ignoré signalé par S6223 et pas par cert-err33-c, std::fopen ignoré signalé par cert-err33-c et pas par S6223",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "23/45",
+    "sonar_on_tidy_tests_rate": 0.5111,
+    "counter_examples": [
+     "param-s6223-cert-err33-c"
+    ],
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 45,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S6228",
+   "b": "modernize-use-std-bit",
+   "relation": "partial",
+   "note": "Rewrites x && !(x & (x-1)) power-of-two tests to std::has_single_bit. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/1, tidy sur ces exemples 0/1, Sonar sur les tests du check 12/32",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "0/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "12/32",
+    "sonar_on_tidy_tests_rate": 0.375,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 32,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S6391",
+   "b": "cppcoreguidelines-avoid-reference-coroutine-parameters",
+   "relation": "partial",
+   "note": "Flags all reference params of coroutines (superset of Sonar's const-ref case)",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/7",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 7,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S6458",
+   "b": "bugprone-forwarding-reference-overload",
+   "relation": "partial",
+   "note": "Both flag unconstrained perfect-forwarding ctors that hijack copy/move; enable_if/concepts silence both. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 1/3, tidy sur ces exemples 1/3, Sonar sur les tests du check 0/0",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "1/1",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S6494",
+   "b": "modernize-use-std-print",
+   "relation": "partial",
+   "note": "Converts printf/fprintf to std::print(ln) (C++23); not sprintf/snprintf",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "283/322",
+    "sonar_on_tidy_tests_rate": 0.8789,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 322,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 4,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S6655",
+   "b": "clang-analyzer-core.StackAddressEscape",
+   "relation": "partial",
+   "note": "analyzer flags stack addresses escaping a function; Sonar also flags use after end of inner block scope",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "2/3",
+    "tidy_on_sonar_nc": "0/3",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S6994",
+   "b": "misc-static-assert",
+   "relation": "partial",
+   "note": "both flag assert() whose condition is a compile-time constant and suggest static_assert. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/2, tidy sur ces exemples 0/2, Sonar sur les tests du check 1/11",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "1/11",
+    "sonar_on_tidy_tests_rate": 0.0909,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 11,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S7012",
+   "b": "misc-static-assert",
+   "relation": "partial",
+   "note": "flags constant assert conditions incl. always-true ones, suggesting static_assert; Sonar targets trivially-true typos",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/11",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 11,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S7121",
+   "b": "readability-redundant-string-cstr",
+   "relation": "partial",
+   "note": "both flag c_str()/data() passed where a string/string_view would be rebuilt from it ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 3/3 (100 %), Sonar sur les lignes de test du check 12/77 (16 %)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "3/3",
+    "tidy_on_sonar_nc": "3/3",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "12/77",
+    "sonar_on_tidy_tests_rate": 0.1558,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 77,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S7132",
+   "b": "bugprone-suspicious-stringview-data-usage",
+   "relation": "partial",
+   "note": "both flag string_view::data() passed to APIs expecting null-terminated strings ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 2/13 (15 %), Sonar sur les lignes de test du check 4/10 (40 %)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "4/10",
+    "sonar_on_tidy_tests_rate": 0.4,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 10,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 11,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S810",
+   "b": "bugprone-signed-char-misuse",
+   "relation": "partial",
+   "note": "flags signed char -> int conversions (char used as number); Sonar also flags plain char numeric use",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "5/5",
+    "tidy_on_sonar_nc": "0/5",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "4/20",
+    "sonar_on_tidy_tests_rate": 0.2,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 20,
+     "tidy_on_sonar_nc": 5
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S831",
+   "b": "misc-use-internal-linkage",
+   "relation": "partial",
+   "note": "both flag external-linkage functions/vars with no declaration in a header; tidy suggests static/anon namespace. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 27/41",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "25/38",
+    "sonar_on_tidy_tests_rate": 0.6579,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 38,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 3
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S836",
+   "b": "clang-analyzer-core.CallAndMessage",
+   "relation": "partial",
+   "note": "flags uninitialized arguments passed to calls",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "3/3",
+    "tidy_on_sonar_nc": "0/3",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S836",
+   "b": "clang-analyzer-core.UndefinedBinaryOperatorResult",
+   "relation": "partial",
+   "note": "flags use of uninitialized operand in binary op; fired on example",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "3/3",
+    "tidy_on_sonar_nc": "1/3",
+    "tidy_on_sonar_nc_rate": 0.3333,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S836",
+   "b": "clang-analyzer-core.uninitialized.Assign",
+   "relation": "partial",
+   "note": "path-sensitive: assigning uninitialized value; Sonar union of several analyzer checks",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "3/3",
+    "tidy_on_sonar_nc": "0/3",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S836",
+   "b": "clang-analyzer-core.uninitialized.Branch",
+   "relation": "partial",
+   "note": "flags branch on uninitialized value",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "3/3",
+    "tidy_on_sonar_nc": "0/3",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S836",
+   "b": "clang-analyzer-core.uninitialized.UndefReturn",
+   "relation": "partial",
+   "note": "flags returning uninitialized value; fired on example",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "3/3",
+    "tidy_on_sonar_nc": "1/3",
+    "tidy_on_sonar_nc_rate": 0.3333,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S836",
+   "b": "cppcoreguidelines-init-variables",
+   "relation": "partial",
+   "note": "stricter: requires init at declaration even if assigned before use (superset, syntactic)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "3/3",
+    "tidy_on_sonar_nc": "2/3",
+    "tidy_on_sonar_nc_rate": 0.6667,
+    "sonar_on_tidy_tests": "0/1",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 1,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 31
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S845",
+   "b": "bugprone-narrowing-conversions",
+   "relation": "partial",
+   "note": "flags unsigned->signed same-width (impl-defined) but not signed->unsigned; Sonar flags both",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "3/3",
+    "tidy_on_sonar_nc": "2/3",
+    "tidy_on_sonar_nc_rate": 0.6667,
+    "sonar_on_tidy_tests": "2/27",
+    "sonar_on_tidy_tests_rate": 0.0741,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 27,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 87,
+     "tidy_tests_not_compiling": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S856",
+   "b": "bugprone-casting-through-void",
+   "relation": "partial",
+   "note": "flags T*->void*->U* double casts, a subset of unsafe pointer conversions",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/20",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 20,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 4,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S859",
+   "b": "cppcoreguidelines-pro-type-const-cast",
+   "relation": "partial",
+   "note": "flags const_cast only; Sonar also flags C-style casts dropping const/volatile",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "18/27",
+    "sonar_on_tidy_tests_rate": 0.6667,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 27,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S860",
+   "b": "performance-no-int-to-ptr",
+   "relation": "partial",
+   "note": "both flag every integer-to-pointer cast. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 2/2, tidy sur ces exemples 2/2, Sonar sur les tests du check 0/2",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "0/2",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 2,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S871",
+   "b": "modernize-avoid-c-style-cast",
+   "relation": "partial",
+   "note": "flags C-style casts (-Wold-style-cast); Sonar also flags functional-notation casts T(x)",
+   "execution": "échantillon insuffisant",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "67/68",
+    "sonar_on_tidy_tests_rate": 0.9853,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 68,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S874",
+   "b": "bugprone-signed-bitwise",
+   "relation": "partial",
+   "note": "both flag bitwise operators applied to signed integer operands (hicpp-signed-bitwise origin). Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/3, tidy sur ces exemples 0/3, Sonar sur les tests du check 15/96",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "15/46",
+    "sonar_on_tidy_tests_rate": 0.3261,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 46,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 50,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S881",
+   "b": "bugprone-inc-dec-in-conditions",
+   "relation": "partial",
+   "note": "tidy only flags ++/-- mixed with other references inside complex conditions; Sonar flags any mixing/call args",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "6/12",
+    "sonar_on_tidy_tests_rate": 0.5,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 12,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S905",
+   "b": "bugprone-standalone-empty",
+   "relation": "partial",
+   "note": "covers only discarded empty() calls; Sonar flags any side-effect-free statement",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "3/3",
+    "tidy_on_sonar_nc": "0/3",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S907",
+   "b": "cppcoreguidelines-avoid-goto",
+   "relation": "partial",
+   "note": "tidy allows forward goto out of nested loops; Sonar flags every goto",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "5/7",
+    "sonar_on_tidy_tests_rate": 0.7143,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 7,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S923",
+   "b": "modernize-avoid-variadic-functions",
+   "relation": "partial",
+   "note": "flags definitions of C-style variadic functions (cert-dcl50-cpp alias) ; ramené à partial (audit R3, exact exige au moins 3 lignes compilables par côté, taux >= 80 %) : tidy sur les exemples non conformes Sonar compilables 0/0, Sonar sur les lignes de test compilables et analysées du check 2/2 (exclues : 1 ligne(s) d'exemple Sonar non compilable(s)) ; statut sous le seuil",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "2/2",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 2,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S926",
+   "b": "readability-named-parameter",
+   "relation": "partial",
+   "note": "tidy flags unnamed params in definitions (accepts /*name*/); Sonar targets prototypes",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "6/34",
+    "sonar_on_tidy_tests_rate": 0.1765,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 34,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S946",
+   "b": "clang-analyzer-core.StackAddressEscape",
+   "relation": "partial",
+   "note": "path-sensitive; flags stack address stored to globals/returned; Sonar is broader incl. longer-lived locals",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "5/8",
+    "tidy_on_sonar_nc": "5/8",
+    "tidy_on_sonar_nc_rate": 0.625,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 8
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S982",
+   "b": "modernize-avoid-setjmp-longjmp",
+   "relation": "partial",
+   "note": "flags setjmp/longjmp calls (cert-err52-cpp); the tidy check only runs on C++ sources, which is this tool's whole scope (C++ only) ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 2/3 (67 %), Sonar sur les lignes de test du check 4/4 (100 %)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "3/3",
+    "tidy_on_sonar_nc": "2/3",
+    "tidy_on_sonar_nc_rate": 0.6667,
+    "sonar_on_tidy_tests": "4/4",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 4,
+     "tidy_on_sonar_nc": 3
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S984",
+   "b": "cppcoreguidelines-no-malloc",
+   "relation": "partial",
+   "note": "tidy flags malloc/calloc/realloc/free only; Sonar also bans new/delete",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "13/16",
+    "sonar_on_tidy_tests_rate": 0.8125,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 16,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S989",
+   "b": "bugprone-unchecked-string-to-number-conversion",
+   "relation": "partial",
+   "note": "flags atoi/atol/atof plus scanf family (superset); cert-err34-c",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "3/6",
+    "sonar_on_tidy_tests_rate": 0.5,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 6,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S990",
+   "b": "bugprone-command-processor",
+   "relation": "partial",
+   "note": "covers system() (and popen); not abort/exit/getenv",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S999",
+   "b": "cppcoreguidelines-avoid-goto",
+   "relation": "partial",
+   "note": "tidy flags backward gotos but also forward ones not leaving nested loops (superset)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "1/1",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "2/7",
+    "sonar_on_tidy_tests_rate": 0.2857,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 7,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cppsecurity:S2076",
+   "b": "bugprone-command-processor",
+   "relation": "partial",
+   "note": "flags every system/popen call regardless of taint (superset, no data flow)",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  }
+ ],
+ "gated": [
+  {
+   "a": "cpp:M23_112",
+   "b": "bugprone-unhandled-code-paths",
+   "relation": "partial",
+   "note": "both flag if-else-if chains without final else (tidy also checks switch default). Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 3/9. Muet sans bugprone-unhandled-code-paths.WarnOnMissingElse=true (vérifié clang-tidy 23.1.4, tests/regression/test_f_r1_2.py)",
+   "execution": "un seul côté mesuré",
+   "requires": {
+    "bugprone-unhandled-code-paths.WarnOnMissingElse": "true"
+   },
+   "values": {
+    "bugprone-unhandled-code-paths.WarnOnMissingElse": "false"
+   },
+   "defaults": {
+    "bugprone-unhandled-code-paths.WarnOnMissingElse": "false"
+   },
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "3/9",
+    "sonar_on_tidy_tests_rate": 0.3333,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 9,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S126",
+   "b": "bugprone-unhandled-code-paths",
+   "relation": "partial",
+   "note": "With WarnOnMissingElse=true, flags if/else-if chains without final else. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 0/9. Muet sans bugprone-unhandled-code-paths.WarnOnMissingElse=true (vérifié clang-tidy 23.1.4, tests/regression/test_f_r1_2.py) ; knowledge/cases/param-s126-unhandled-code-paths (clang-tidy 23.1.4, CFamily 6.85.0) : avec WarnOnMissingElse=true, if / else if sans else signalé des deux côtés, chaîne terminée par else signalée par aucun, chaîne dont chaque branche fait return signalée par clang-tidy seul (exception de S126)",
+   "execution": "non observé",
+   "requires": {
+    "bugprone-unhandled-code-paths.WarnOnMissingElse": "true"
+   },
+   "values": {
+    "bugprone-unhandled-code-paths.WarnOnMissingElse": "false"
+   },
+   "defaults": {
+    "bugprone-unhandled-code-paths.WarnOnMissingElse": "false"
+   },
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/9",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "counter_examples": [
+     "param-s126-unhandled-code-paths"
+    ],
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 9,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5307",
+   "b": "bugprone-unhandled-code-paths",
+   "relation": "partial",
+   "note": "Both flag if/else-if chains lacking a final else. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 3/9. Muet sans bugprone-unhandled-code-paths.WarnOnMissingElse=true (vérifié clang-tidy 23.1.4, tests/regression/test_f_r1_2.py)",
+   "execution": "un seul côté mesuré",
+   "requires": {
+    "bugprone-unhandled-code-paths.WarnOnMissingElse": "true"
+   },
+   "values": {
+    "bugprone-unhandled-code-paths.WarnOnMissingElse": "false"
+   },
+   "defaults": {
+    "bugprone-unhandled-code-paths.WarnOnMissingElse": "false"
+   },
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "3/9",
+    "sonar_on_tidy_tests_rate": 0.3333,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 9,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5982",
+   "b": "bugprone-unused-return-value",
+   "relation": "partial",
+   "note": "Can flag unchecked chdir/chroot only if added to CheckedFunctions; not in the default list.. Muet sans bugprone-unused-return-value.CheckedFunctions=set : chdir/chroot doivent figurer dans la liste (vérifié clang-tidy 23.1.4, tests/regression/test_f_r1_2.py)",
+   "execution": "non observé",
+   "requires": {
+    "bugprone-unused-return-value.CheckedFunctions": "set"
+   },
+   "values": {
+    "bugprone-unused-return-value.CheckedFunctions": "^::std::async$;^::std::launder$;^::std::remove$;^::std::remove_if$;^::std::unique$;^::std::unique_ptr::release$;^::std::basic_string::empty$;^::std::vector::empty$;^::std::back_inserter$;^::std::distance$;^::std::find$;^::std::find_if$;^::std::inserter$;^::std::lower_bound$;^::std::make_pair$;^::std::map::count$;^::std::map::find$;^::std::map::lower_bound$;^::std::multimap::equal_range$;^::std::multimap::upper_bound$;^::std::set::count$;^::std::set::find$;^::std::setfill$;^::std::setprecision$;^::std::setw$;^::std::upper_bound$;^::std::vector::at$;^::bsearch$;^::ferror$;^::feof$;^::isalnum$;^::isalpha$;^::isblank$;^::iscntrl$;^::isdigit$;^::isgraph$;^::islower$;^::isprint$;^::ispunct$;^::isspace$;^::isupper$;^::iswalnum$;^::iswprint$;^::iswspace$;^::isxdigit$;^::memchr$;^::memcmp$;^::strcmp$;^::strcoll$;^::strncmp$;^::strpbrk$;^::strrchr$;^::strspn$;^::strstr$;^::wcscmp$;^::access$;^::bind$;^::connect$;^::difftime$;^::dlsym$;^::fnmatch$;^::getaddrinfo$;^::getopt$;^::htonl$;^::htons$;^::iconv_open$;^::inet_addr$;^::isascii$;^::isatty$;^::mmap$;^::newlocale$;^::openat$;^::pathconf$;^::pthread_equal$;^::pthread_getspecific$;^::pthread_mutex_trylock$;^::readdir$;^::readlink$;^::recvmsg$;^::regexec$;^::scandir$;^::semget$;^::setjmp$;^::shm_open$;^::shmget$;^::sigismember$;^::strcasecmp$;^::strsignal$;^::ttyname$"
+   },
+   "defaults": {
+    "bugprone-unused-return-value.CheckedFunctions": "^::std::async$;^::std::launder$;^::std::remove$;^::std::remove_if$;^::std::unique$;^::std::unique_ptr::release$;^::std::basic_string::empty$;^::std::vector::empty$;^::std::back_inserter$;^::std::distance$;^::std::find$;^::std::find_if$;^::std::inserter$;^::std::lower_bound$;^::std::make_pair$;^::std::map::count$;^::std::map::find$;^::std::map::lower_bound$;^::std::multimap::equal_range$;^::std::multimap::upper_bound$;^::std::set::count$;^::std::set::find$;^::std::setfill$;^::std::setprecision$;^::std::setw$;^::std::upper_bound$;^::std::vector::at$;^::bsearch$;^::ferror$;^::feof$;^::isalnum$;^::isalpha$;^::isblank$;^::iscntrl$;^::isdigit$;^::isgraph$;^::islower$;^::isprint$;^::ispunct$;^::isspace$;^::isupper$;^::iswalnum$;^::iswprint$;^::iswspace$;^::isxdigit$;^::memchr$;^::memcmp$;^::strcmp$;^::strcoll$;^::strncmp$;^::strpbrk$;^::strrchr$;^::strspn$;^::strstr$;^::wcscmp$;^::access$;^::bind$;^::connect$;^::difftime$;^::dlsym$;^::fnmatch$;^::getaddrinfo$;^::getopt$;^::htonl$;^::htons$;^::iconv_open$;^::inet_addr$;^::isascii$;^::isatty$;^::mmap$;^::newlocale$;^::openat$;^::pathconf$;^::pthread_equal$;^::pthread_getspecific$;^::pthread_mutex_trylock$;^::readdir$;^::readlink$;^::recvmsg$;^::regexec$;^::scandir$;^::semget$;^::setjmp$;^::shm_open$;^::shmget$;^::sigismember$;^::strcasecmp$;^::strsignal$;^::ttyname$"
+   },
+   "content": {
+    "bugprone-unused-return-value.CheckedFunctions": {
+     "evidence": "chdir(\"/\"); fchdir(fd); : 0 avertissement au défaut, 2 avec ::chdir;::fchdir, 1 avec ^::chdir$ (clang-tidy 23.1.4)",
+     "functions": [
+      "::chdir",
+      "::fchdir"
+     ],
+     "note": "fonctions POSIX nommées par la règle Sonar ; _chdir, _wchdir et SetCurrentDirectory (Windows) ne sont pas mesurés"
+    }
+   },
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/45",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 45,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S6352",
+   "b": "bugprone-unused-return-value",
+   "relation": "partial",
+   "note": "Catches discarded std::move only if ::std::move is added to CheckedFunctions. Muet sans bugprone-unused-return-value.CheckedFunctions=set : ::std::move doit figurer dans la liste (vérifié clang-tidy 23.1.4, tests/regression/test_f_r1_2.py)",
+   "execution": "non observé",
+   "requires": {
+    "bugprone-unused-return-value.CheckedFunctions": "set"
+   },
+   "values": {
+    "bugprone-unused-return-value.CheckedFunctions": "^::std::async$;^::std::launder$;^::std::remove$;^::std::remove_if$;^::std::unique$;^::std::unique_ptr::release$;^::std::basic_string::empty$;^::std::vector::empty$;^::std::back_inserter$;^::std::distance$;^::std::find$;^::std::find_if$;^::std::inserter$;^::std::lower_bound$;^::std::make_pair$;^::std::map::count$;^::std::map::find$;^::std::map::lower_bound$;^::std::multimap::equal_range$;^::std::multimap::upper_bound$;^::std::set::count$;^::std::set::find$;^::std::setfill$;^::std::setprecision$;^::std::setw$;^::std::upper_bound$;^::std::vector::at$;^::bsearch$;^::ferror$;^::feof$;^::isalnum$;^::isalpha$;^::isblank$;^::iscntrl$;^::isdigit$;^::isgraph$;^::islower$;^::isprint$;^::ispunct$;^::isspace$;^::isupper$;^::iswalnum$;^::iswprint$;^::iswspace$;^::isxdigit$;^::memchr$;^::memcmp$;^::strcmp$;^::strcoll$;^::strncmp$;^::strpbrk$;^::strrchr$;^::strspn$;^::strstr$;^::wcscmp$;^::access$;^::bind$;^::connect$;^::difftime$;^::dlsym$;^::fnmatch$;^::getaddrinfo$;^::getopt$;^::htonl$;^::htons$;^::iconv_open$;^::inet_addr$;^::isascii$;^::isatty$;^::mmap$;^::newlocale$;^::openat$;^::pathconf$;^::pthread_equal$;^::pthread_getspecific$;^::pthread_mutex_trylock$;^::readdir$;^::readlink$;^::recvmsg$;^::regexec$;^::scandir$;^::semget$;^::setjmp$;^::shm_open$;^::shmget$;^::sigismember$;^::strcasecmp$;^::strsignal$;^::ttyname$"
+   },
+   "defaults": {
+    "bugprone-unused-return-value.CheckedFunctions": "^::std::async$;^::std::launder$;^::std::remove$;^::std::remove_if$;^::std::unique$;^::std::unique_ptr::release$;^::std::basic_string::empty$;^::std::vector::empty$;^::std::back_inserter$;^::std::distance$;^::std::find$;^::std::find_if$;^::std::inserter$;^::std::lower_bound$;^::std::make_pair$;^::std::map::count$;^::std::map::find$;^::std::map::lower_bound$;^::std::multimap::equal_range$;^::std::multimap::upper_bound$;^::std::set::count$;^::std::set::find$;^::std::setfill$;^::std::setprecision$;^::std::setw$;^::std::upper_bound$;^::std::vector::at$;^::bsearch$;^::ferror$;^::feof$;^::isalnum$;^::isalpha$;^::isblank$;^::iscntrl$;^::isdigit$;^::isgraph$;^::islower$;^::isprint$;^::ispunct$;^::isspace$;^::isupper$;^::iswalnum$;^::iswprint$;^::iswspace$;^::isxdigit$;^::memchr$;^::memcmp$;^::strcmp$;^::strcoll$;^::strncmp$;^::strpbrk$;^::strrchr$;^::strspn$;^::strstr$;^::wcscmp$;^::access$;^::bind$;^::connect$;^::difftime$;^::dlsym$;^::fnmatch$;^::getaddrinfo$;^::getopt$;^::htonl$;^::htons$;^::iconv_open$;^::inet_addr$;^::isascii$;^::isatty$;^::mmap$;^::newlocale$;^::openat$;^::pathconf$;^::pthread_equal$;^::pthread_getspecific$;^::pthread_mutex_trylock$;^::readdir$;^::readlink$;^::recvmsg$;^::regexec$;^::scandir$;^::semget$;^::setjmp$;^::shm_open$;^::shmget$;^::sigismember$;^::strcasecmp$;^::strsignal$;^::ttyname$"
+   },
+   "content": {
+    "bugprone-unused-return-value.CheckedFunctions": {
+     "evidence": "std::move(x); seul : 0 avertissement au défaut, 1 avec CheckedFunctions: ::std::move (clang-tidy 23.1.4)",
+     "functions": [
+      "::std::move"
+     ]
+    }
+   },
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/45",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 45,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  }
+ ],
+ "alias_unexamined": [],
+ "alias_duplicates": [
+  {
+   "check": "bugprone-narrowing-conversions",
+   "names": [
+    "bugprone-narrowing-conversions",
+    "cppcoreguidelines-narrowing-conversions"
+   ],
+   "differing_options": {}
+  },
+  {
+   "check": "misc-explicit-constructor",
+   "names": [
+    "misc-explicit-constructor",
+    "cppcoreguidelines-explicit-constructor"
+   ],
+   "differing_options": {}
+  },
+  {
+   "check": "misc-unconventional-assign-operator",
+   "names": [
+    "misc-unconventional-assign-operator",
+    "cppcoreguidelines-c-copy-assignment-signature"
+   ],
+   "differing_options": {}
+  },
+  {
+   "check": "modernize-avoid-c-arrays",
+   "names": [
+    "modernize-avoid-c-arrays",
+    "cppcoreguidelines-avoid-c-arrays"
+   ],
+   "differing_options": {}
+  },
+  {
+   "check": "modernize-use-default-member-init",
+   "names": [
+    "modernize-use-default-member-init",
+    "cppcoreguidelines-use-default-member-init"
+   ],
+   "differing_options": {}
+  },
+  {
+   "check": "modernize-use-override",
+   "names": [
+    "modernize-use-override",
+    "cppcoreguidelines-explicit-virtual-functions"
+   ],
+   "differing_options": {}
+  },
+  {
+   "check": "performance-noexcept-destructor",
+   "names": [
+    "performance-noexcept-destructor",
+    "cppcoreguidelines-noexcept-destructor"
+   ],
+   "differing_options": {}
+  },
+  {
+   "check": "performance-noexcept-move-constructor",
+   "names": [
+    "performance-noexcept-move-constructor",
+    "cppcoreguidelines-noexcept-move-operations"
+   ],
+   "differing_options": {}
+  },
+  {
+   "check": "performance-noexcept-swap",
+   "names": [
+    "performance-noexcept-swap",
+    "cppcoreguidelines-noexcept-swap"
+   ],
+   "differing_options": {}
+  },
+  {
+   "check": "performance-prefer-single-char-overloads",
+   "names": [
+    "performance-prefer-single-char-overloads",
+    "performance-faster-string-find"
+   ],
+   "differing_options": {}
+  }
+ ],
+ "conflicts": [
+  {
+   "a": "cpp:S3490",
+   "b": "modernize-use-default-member-init",
+   "status": "prouvé",
+   "verdict": "fix_conflict",
+   "active": true,
+   "resolve": {},
+   "cases": [
+    "tt-use-default-member-init-s3490"
+   ],
+   "controlled": true,
+   "fix": "auto",
+   "both": true
+  },
+  {
+   "a": "cpp:S3490",
+   "b": "readability-redundant-member-init",
+   "status": "prouvé",
+   "verdict": "fix_conflict",
+   "active": true,
+   "resolve": {},
+   "cases": [
+    "tt-redundant-member-init-s3490"
+   ],
+   "controlled": true,
+   "fix": "auto",
+   "both": true
+  },
+  {
+   "a": "modernize-use-equals-default",
+   "b": "modernize-use-default-member-init",
+   "status": "prouvé",
+   "verdict": "fix_conflict",
+   "active": true,
+   "resolve": {},
+   "cases": [
+    "tt-default-member-init-equals-default"
+   ],
+   "controlled": true,
+   "fix": "auto",
+   "both": true
+  },
+  {
+   "a": "modernize-use-equals-default",
+   "b": "readability-redundant-member-init",
+   "status": "prouvé",
+   "verdict": "fix_conflict",
+   "active": true,
+   "resolve": {},
+   "cases": [
+    "tt-redundant-member-init-equals-default"
+   ],
+   "controlled": true,
+   "fix": "auto",
+   "both": true
+  },
+  {
+   "a": "modernize-use-override",
+   "b": "bugprone-virtual-near-miss",
+   "status": "prouvé",
+   "verdict": "fix_conflict",
+   "active": true,
+   "resolve": {},
+   "cases": [
+    "tt-virtual-near-miss-use-override"
+   ],
+   "controlled": true,
+   "fix": "auto",
+   "both": true
+  },
+  {
+   "a": "readability-redundant-parentheses",
+   "b": "readability-redundant-nested-if",
+   "status": "prouvé",
+   "verdict": "fix_conflict",
+   "active": true,
+   "resolve": {},
+   "cases": [
+    "tt-redundant-nested-if-redundant-parentheses"
+   ],
+   "controlled": true,
+   "fix": "auto",
+   "both": true
+  },
+  {
+   "a": "modernize-use-noexcept",
+   "b": "performance-noexcept-destructor",
+   "status": "correctif cassant",
+   "verdict": "fix_breaks_build",
+   "active": true,
+   "resolve": {},
+   "cases": [
+    "tt-use-noexcept-noexcept-destructor"
+   ],
+   "controlled": true,
+   "fix_breaks_build": true,
+   "fix_breaks_build_by": [
+    "b",
+    "a+b"
+   ]
+  },
+  {
+   "a": "cpp:S1238",
+   "b": "modernize-pass-by-value",
+   "status": "non prouvé",
+   "verdict": "unproven",
+   "active": true,
+   "resolve": {},
+   "cases": [
+    "s1238-pass-by-value"
+   ],
+   "controlled": true
+  },
+  {
+   "a": "cpp:S3230",
+   "b": "cppcoreguidelines-prefer-member-initializer",
+   "status": "non testé tel qu'écrit",
+   "verdict": "not_reproduced",
+   "active": true,
+   "resolve": {},
+   "cases": [
+    "s3230-prefer-member-initializer"
+   ],
+   "controlled": true,
+   "not_tested_as_written": true
+  },
+  {
+   "a": "cpp:S3490",
+   "b": "cppcoreguidelines-special-member-functions",
+   "status": "non prouvé",
+   "verdict": "unproven",
+   "active": true,
+   "resolve": {},
+   "cases": [
+    "s3490-special-member-functions"
+   ],
+   "controlled": false
+  },
+  {
+   "a": "cpp:S3654",
+   "b": "cpp:S2303",
+   "status": "non testé tel qu'écrit",
+   "verdict": "not_reproduced",
+   "active": true,
+   "resolve": {},
+   "cases": [
+    "s3654-s2303-noexcept-false"
+   ],
+   "controlled": true,
+   "not_tested_as_written": true
+  },
+  {
+   "a": "cpp:S3654",
+   "b": "modernize-use-noexcept",
+   "status": "non testé tel qu'écrit",
+   "verdict": "not_reproduced",
+   "active": true,
+   "resolve": {},
+   "cases": [
+    "s3654-use-noexcept"
+   ],
+   "controlled": true,
+   "not_tested_as_written": true
+  }
+ ],
+ "params": [],
+ "params_uncompared": [],
+ "only_sonar": [],
+ "only_tidy": [
+  "bugprone-argument-comment",
+  "bugprone-assert-side-effect",
+  "bugprone-bad-signal-to-kill-thread",
+  "bugprone-bitwise-pointer-cast",
+  "bugprone-bool-pointer-implicit-conversion",
+  "bugprone-capturing-this-in-member-variable",
+  "bugprone-chained-comparison",
+  "bugprone-copy-constructor-init",
+  "bugprone-copy-constructor-mutates-argument",
+  "bugprone-crtp-constructor-accessibility",
+  "bugprone-default-operator-new-on-overaligned-type",
+  "bugprone-dynamic-static-initializers",
+  "bugprone-exception-copy-constructor-throws",
+  "bugprone-fold-init-type",
+  "bugprone-implicit-widening-of-multiplication-result",
+  "bugprone-incorrect-enable-if",
+  "bugprone-incorrect-enable-shared-from-this",
+  "bugprone-incorrect-roundings",
+  "bugprone-infinite-loop",
+  "bugprone-integer-division",
+  "bugprone-invalid-enum-default-initialization",
+  "bugprone-macro-repeated-side-effects",
+  "bugprone-misleading-setter-of-reference",
+  "bugprone-misplaced-operator-in-strlen-in-alloc",
+  "bugprone-misplaced-pointer-arithmetic-in-alloc",
+  "bugprone-misplaced-widening-cast",
+  "bugprone-missing-end-comparison",
+  "bugprone-multi-level-implicit-pointer-conversion",
+  "bugprone-multiple-statement-macro",
+  "bugprone-no-escape",
+  "bugprone-non-zero-enum-to-bool-conversion",
+  "bugprone-nondeterministic-pointer-iteration-order",
+  "bugprone-optional-value-conversion",
+  "bugprone-parent-virtual-call",
+  "bugprone-pointer-arithmetic-on-polymorphic-object",
+  "bugprone-posix-return",
+  "bugprone-random-generator-seed",
+  "bugprone-signal-handler",
+  "bugprone-sizeof-container",
+  "bugprone-string-constructor",
+  "bugprone-string-integer-assignment",
+  "bugprone-string-literal-with-embedded-nul",
+  "bugprone-stringview-nullptr",
+  "bugprone-suspicious-enum-usage",
+  "bugprone-suspicious-include",
+  "bugprone-suspicious-realloc-usage",
+  "bugprone-suspicious-string-compare",
+  "bugprone-tagged-union-member-count",
+  "bugprone-terminating-continue",
+  "bugprone-throw-keyword-missing",
+  "bugprone-throwing-static-initialization",
+  "bugprone-too-small-loop-variable",
+  "bugprone-unchecked-optional-access",
+  "bugprone-undelegated-constructor",
+  "bugprone-unhandled-exception-at-new",
+  "bugprone-unhandled-self-assignment",
+  "bugprone-unintended-char-ostream-output",
+  "bugprone-virtual-near-miss",
+  "clang-analyzer-core.BitwiseShift",
+  "clang-analyzer-core.DynamicTypePropagation",
+  "clang-analyzer-core.NonnilStringConstants",
+  "clang-analyzer-core.NullPointerArithm",
+  "clang-analyzer-core.builtin.AssumeModeling",
+  "clang-analyzer-core.builtin.BuiltinFunctions",
+  "clang-analyzer-core.builtin.NoReturnFunctions",
+  "clang-analyzer-core.uninitialized.ArraySubscript",
+  "clang-analyzer-core.uninitialized.CapturedBlockVariable",
+  "clang-analyzer-core.uninitialized.NewArraySize",
+  "clang-analyzer-cplusplus.ArrayDelete",
+  "clang-analyzer-cplusplus.PlacementNew",
+  "clang-analyzer-cplusplus.SelfAssignment",
+  "clang-analyzer-cplusplus.SmartPtrModeling",
+  "clang-analyzer-cplusplus.StringChecker",
+  "clang-analyzer-nullability.NullPassedToNonnull",
+  "clang-analyzer-nullability.NullablePassedToNonnull",
+  "clang-analyzer-nullability.NullableReturnedFromNonnull",
+  "cppcoreguidelines-avoid-capturing-lambda-coroutines",
+  "cppcoreguidelines-avoid-const-or-ref-data-members",
+  "cppcoreguidelines-no-suspend-with-lock",
+  "cppcoreguidelines-pro-bounds-avoid-unchecked-container-access",
+  "misc-coroutine-hostile-raii",
+  "misc-definitions-in-headers",
+  "misc-header-include-cycle",
+  "misc-misleading-bidirectional",
+  "misc-misleading-identifier",
+  "misc-misplaced-const",
+  "misc-multiple-inheritance",
+  "misc-non-copyable-objects",
+  "misc-override-with-different-visibility",
+  "misc-static-initialization-cycle",
+  "misc-uniqueptr-reset-release",
+  "misc-unused-alias-decls",
+  "modernize-deprecated-ios-base-aliases",
+  "modernize-min-max-use-initializer-list",
+  "modernize-replace-disallow-copy-and-assign-macro",
+  "modernize-shrink-to-fit",
+  "modernize-use-equals-delete",
+  "modernize-use-std-format",
+  "modernize-use-string-view",
+  "performance-implicit-conversion-in-loop",
+  "performance-inefficient-algorithm",
+  "performance-inefficient-string-concatenation",
+  "performance-inefficient-vector-operation",
+  "performance-move-constructor-init",
+  "performance-no-automatic-move",
+  "performance-prefer-single-char-overloads",
+  "performance-string-view-conversions",
+  "performance-trivially-destructible",
+  "performance-type-promotion-in-math-fn",
+  "performance-use-std-move",
+  "readability-delete-null-pointer",
+  "readability-duplicate-include",
+  "readability-misplaced-array-index",
+  "readability-redundant-declaration",
+  "readability-redundant-function-ptr-dereference",
+  "readability-redundant-lambda-parameter-list",
+  "readability-redundant-member-init",
+  "readability-redundant-preprocessor",
+  "readability-redundant-qualified-alias",
+  "readability-redundant-smartptr-get",
+  "readability-redundant-string-init",
+  "readability-redundant-typename",
+  "readability-simplify-subscript-expr"
+ ],
+ "coverage": {
+  "cross_pairs_reviewed": 240,
+  "cross_pairs_possible": 42588,
+  "cross_pairs_by_evidence": {
+   "confirmees_par_execution": 1,
+   "mesurees_sous_le_seuil": 36,
+   "mesurees_sans_conclusion": 144,
+   "cas_execute_seulement": 5,
+   "relues_seulement": 53,
+   "jamais_examinees": 42349
+  },
+  "compiler_diagnostics": [
+   "clang-diagnostic-*",
+   "clang-diagnostic-missing-prototypes"
+  ],
+  "sonar_never_reviewed": 0,
+  "tidy_never_reviewed": 92,
+  "same_tool_pairs_with_case": 6,
+  "same_tool_pairs_examined": {
+   "tidy": 5,
+   "sonar": 1
+  },
+  "same_tool_pairs_possible": {
+   "tidy": 31626,
+   "sonar": 14365
+  }
+ }
+}

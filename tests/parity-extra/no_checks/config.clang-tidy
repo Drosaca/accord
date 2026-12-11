@@ -1,0 +1,2 @@
+CheckOptions:
+  readability-identifier-length.MinimumVariableNameLength: '2'

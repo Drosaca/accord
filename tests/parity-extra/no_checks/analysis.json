@@ -1,0 +1,76 @@
+{
+ "inherit": false,
+ "meta": {
+  "profile": "extra",
+  "clang-tidy": "23.1.4",
+  "cfamily": "6.85.0 (build 102562)",
+  "date": "2026-12-02",
+  "cases": 83
+ },
+ "sonar": {
+  "enabled": 5
+ },
+ "tidy": {
+  "enabled": 0,
+  "primary": 0,
+  "forced_silent": 0
+ },
+ "unknown": {
+  "sonar": [],
+  "sonar_params": [],
+  "globs": [],
+  "options": []
+ },
+ "unknown_reasons": {
+  "sonar": {},
+  "sonar_params": {},
+  "globs": {},
+  "options": {}
+ },
+ "suspects": {
+  "sonar": {},
+  "tidy": {}
+ },
+ "duplicates": [],
+ "overlaps": [],
+ "gated": [],
+ "alias_unexamined": [],
+ "alias_duplicates": [],
+ "conflicts": [],
+ "params": [],
+ "params_uncompared": [],
+ "only_sonar": [
+  "cpp:S1003",
+  "cpp:S1035",
+  "cpp:S1036",
+  "cpp:S3656",
+  "cpp:S5008"
+ ],
+ "only_tidy": [],
+ "coverage": {
+  "cross_pairs_reviewed": 0,
+  "cross_pairs_possible": 0,
+  "cross_pairs_by_evidence": {
+   "confirmees_par_execution": 0,
+   "mesurees_sous_le_seuil": 0,
+   "mesurees_sans_conclusion": 0,
+   "cas_execute_seulement": 0,
+   "relues_seulement": 0,
+   "jamais_examinees": 0
+  },
+  "compiler_diagnostics": [
+   "clang-diagnostic-*"
+  ],
+  "sonar_never_reviewed": 0,
+  "tidy_never_reviewed": 0,
+  "same_tool_pairs_with_case": 0,
+  "same_tool_pairs_examined": {
+   "tidy": 0,
+   "sonar": 0
+  },
+  "same_tool_pairs_possible": {
+   "tidy": 0,
+   "sonar": 10
+  }
+ }
+}

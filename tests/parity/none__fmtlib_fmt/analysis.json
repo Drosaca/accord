@@ -1,0 +1,72 @@
+{
+ "inherit": false,
+ "meta": {
+  "profile": "Dérivé du .clang-tidy",
+  "clang-tidy": "23.1.4",
+  "cfamily": "6.85.0 (build 102562)",
+  "date": "2026-12-02",
+  "cases": 83
+ },
+ "sonar": {
+  "enabled": 0
+ },
+ "tidy": {
+  "enabled": 1,
+  "primary": 1,
+  "forced_silent": 0
+ },
+ "unknown": {
+  "sonar": [],
+  "sonar_params": [],
+  "globs": [],
+  "options": []
+ },
+ "unknown_reasons": {
+  "sonar": {},
+  "sonar_params": {},
+  "globs": {},
+  "options": {}
+ },
+ "suspects": {
+  "sonar": {},
+  "tidy": {}
+ },
+ "duplicates": [],
+ "overlaps": [],
+ "gated": [],
+ "alias_unexamined": [],
+ "alias_duplicates": [],
+ "conflicts": [],
+ "params": [],
+ "params_uncompared": [],
+ "only_sonar": [],
+ "only_tidy": [
+  "modernize-use-trailing-return-type"
+ ],
+ "coverage": {
+  "cross_pairs_reviewed": 0,
+  "cross_pairs_possible": 0,
+  "cross_pairs_by_evidence": {
+   "confirmees_par_execution": 0,
+   "mesurees_sous_le_seuil": 0,
+   "mesurees_sans_conclusion": 0,
+   "cas_execute_seulement": 0,
+   "relues_seulement": 0,
+   "jamais_examinees": 0
+  },
+  "compiler_diagnostics": [
+   "clang-diagnostic-*"
+  ],
+  "sonar_never_reviewed": 0,
+  "tidy_never_reviewed": 0,
+  "same_tool_pairs_with_case": 0,
+  "same_tool_pairs_examined": {
+   "tidy": 0,
+   "sonar": 0
+  },
+  "same_tool_pairs_possible": {
+   "tidy": 0,
+   "sonar": 0
+  }
+ }
+}

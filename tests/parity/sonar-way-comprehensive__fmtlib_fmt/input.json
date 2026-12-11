@@ -1,0 +1,6 @@
+{
+ "sonar": "tests/fixtures/real/sonar/sonar-way-comprehensive.xml",
+ "sonar_effective": "tests/fixtures/real/sonar/sonar-way-comprehensive.xml",
+ "tidy": "tests/fixtures/real/tidy/fmtlib_fmt.yaml",
+ "tidy_effective": "tests/fixtures/real/tidy/fmtlib_fmt.yaml"
+}

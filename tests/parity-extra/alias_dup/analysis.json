@@ -1,0 +1,121 @@
+{
+ "inherit": false,
+ "meta": {
+  "profile": "extra",
+  "clang-tidy": "23.1.4",
+  "cfamily": "6.85.0 (build 102562)",
+  "date": "2026-12-02",
+  "cases": 83
+ },
+ "sonar": {
+  "enabled": 5
+ },
+ "tidy": {
+  "enabled": 3,
+  "primary": 2,
+  "forced_silent": 0
+ },
+ "unknown": {
+  "sonar": [],
+  "sonar_params": [],
+  "globs": [
+   "hicpp-avoid-goto",
+   "hicpp-no-assembler"
+  ],
+  "options": []
+ },
+ "unknown_reasons": {
+  "sonar": {},
+  "sonar_params": {},
+  "globs": {
+   "hicpp-avoid-goto": "check absent de clang-tidy 23.1.4, la version du catalogue (retiré, remplacé par cppcoreguidelines-avoid-goto) ; une version plus ancienne peut encore le fournir",
+   "hicpp-no-assembler": "check absent de clang-tidy 23.1.4, la version du catalogue (retiré, remplacé par portability-no-assembler) ; une version plus ancienne peut encore le fournir"
+  },
+  "options": {}
+ },
+ "suspects": {
+  "sonar": {},
+  "tidy": {}
+ },
+ "duplicates": [],
+ "overlaps": [
+  {
+   "a": "cpp:S1036",
+   "b": "cppcoreguidelines-avoid-goto",
+   "relation": "partial",
+   "note": "Flags gotos (except forward out of nested loops) broadly; no check for jumps into blocks or switch into blocks",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/7",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 7,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 4,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  }
+ ],
+ "gated": [],
+ "alias_unexamined": [],
+ "alias_duplicates": [
+  {
+   "check": "misc-static-assert",
+   "names": [
+    "misc-static-assert",
+    "cert-dcl03-c"
+   ],
+   "differing_options": {}
+  }
+ ],
+ "conflicts": [],
+ "params": [],
+ "params_uncompared": [],
+ "only_sonar": [
+  "cpp:S1003",
+  "cpp:S1035",
+  "cpp:S3656",
+  "cpp:S5008"
+ ],
+ "only_tidy": [
+  "misc-static-assert"
+ ],
+ "coverage": {
+  "cross_pairs_reviewed": 1,
+  "cross_pairs_possible": 10,
+  "cross_pairs_by_evidence": {
+   "confirmees_par_execution": 0,
+   "mesurees_sous_le_seuil": 0,
+   "mesurees_sans_conclusion": 1,
+   "cas_execute_seulement": 0,
+   "relues_seulement": 0,
+   "jamais_examinees": 9
+  },
+  "compiler_diagnostics": [
+   "clang-diagnostic-*"
+  ],
+  "sonar_never_reviewed": 0,
+  "tidy_never_reviewed": 0,
+  "same_tool_pairs_with_case": 0,
+  "same_tool_pairs_examined": {
+   "tidy": 0,
+   "sonar": 0
+  },
+  "same_tool_pairs_possible": {
+   "tidy": 1,
+   "sonar": 10
+  }
+ }
+}

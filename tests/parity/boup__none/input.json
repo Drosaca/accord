@@ -1,0 +1,6 @@
+{
+ "sonar": "tests/fixtures/real/sonar/boup.xml",
+ "sonar_effective": "tests/fixtures/real/sonar/boup.xml",
+ "tidy": null,
+ "tidy_effective": "derived.clang-tidy"
+}

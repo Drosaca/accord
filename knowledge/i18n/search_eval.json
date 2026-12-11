@@ -1,0 +1,425 @@
+[
+ {
+  "text": "Pas de new/delete à la main, utiliser des smart pointers",
+  "expected": [
+   "cpp:S5025",
+   "cpp:S3584"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "on utilise make_unique au lieu de new unique_ptr",
+  "expected": [
+   "cpp:S5950"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "les noms de classes en PascalCase",
+  "expected": [
+   "cpp:S101"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "noms de fonctions en camelCase svp",
+  "expected": [
+   "cpp:S100"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "variables locales en snake_case",
+  "expected": [
+   "cpp:S117"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "indentation avec des espaces, jamais de tabulations",
+  "expected": [
+   "cpp:S105"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "pas d'espaces en fin de ligne",
+  "expected": [
+   "cpp:S1131"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "le fichier doit finir par un retour à la ligne",
+  "expected": [
+   "cpp:S113"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Toujours des accolades après if/for/while, même pour une seule instruction",
+  "expected": [
+   "cpp:S121",
+   "cpp:S5306",
+   "cpp:S5305"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "une seule instruction par ligne",
+  "expected": [
+   "cpp:S122"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "fonctions de max 5 paramètres",
+  "expected": [
+   "cpp:S107"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Une fonction ne doit pas dépasser 50 lignes",
+  "expected": [
+   "cpp:S138"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "complexité cyclomatique limitée à 10",
+  "expected": [
+   "cpp:S1541"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "complexité cognitive trop élevée interdite",
+  "expected": [
+   "cpp:S3776"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Interdit d'utiliser strcpy, sprintf et gets",
+  "expected": [
+   "cpp:S1081"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "jamais de mot de passe ou de clé API en dur dans le code",
+  "expected": [
+   "cpp:S2068",
+   "cpp:S6418"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "pas de using namespace std dans les headers",
+  "expected": [
+   "cpp:S1003",
+   "cpp:S1001"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Les destructeurs de classes de base doivent être virtuels",
+  "expected": [
+   "cpp:S1235"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "utiliser override sur les méthodes virtuelles redéfinies",
+  "expected": [
+   "cpp:S3471"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "marquer explicit les constructeurs à un argument",
+  "expected": [
+   "cpp:S1709"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "pas de catch(...) générique ni de catch(std::exception) sans traitement",
+  "expected": [
+   "cpp:S2738",
+   "cpp:S1181"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "on ne lance pas std::exception directement, il faut une classe dérivée",
+  "expected": [
+   "cpp:S112"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Les exceptions sont attrapées par référence const",
+  "expected": [
+   "cpp:S1044",
+   "cpp:M23_196"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "pas de reinterpret_cast sauf cas exceptionnel",
+  "expected": [
+   "cpp:S3630",
+   "cpp:S5275"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "pas de cast à la C, utiliser static_cast",
+  "expected": [
+   "cpp:S871",
+   "cpp:M23_089",
+   "cpp:S5303"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "nullptr au lieu de NULL ou 0",
+  "expected": [
+   "cpp:S4962",
+   "cpp:M23_064"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "utiliser std::scoped_lock plutôt que lock_guard",
+  "expected": [
+   "cpp:S5997"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Ne jamais faire lock/unlock à la main sur un mutex, RAII obligatoire",
+  "expected": [
+   "cpp:S5506"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "pas de commandes shell construites avec des entrées utilisateur (injection)",
+  "expected": [
+   "cppsecurity:S2076"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "vérifier la validité des certificats TLS",
+  "expected": [
+   "cpp:S4830",
+   "cpp:S5527"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Les messages de commit suivent Conventional Commits",
+  "expected": [],
+  "lang": "fr"
+ },
+ {
+  "text": "Chaque PR doit être relue par deux personnes",
+  "expected": [],
+  "lang": "fr"
+ },
+ {
+  "text": "couverture de tests minimale de 80% sur le code nouveau",
+  "expected": [],
+  "lang": "fr"
+ },
+ {
+  "text": "La documentation doxygen est obligatoire pour les API publiques",
+  "expected": [],
+  "lang": "fr"
+ },
+ {
+  "text": "on formate avec clang-format avant chaque commit",
+  "expected": [],
+  "lang": "fr"
+ },
+ {
+  "text": "No magic numbers, use named constants",
+  "expected": [
+   "cpp:S109"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Do not leave commented-out code in the repo",
+  "expected": [
+   "cpp:S125"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "every switch must have a default case",
+  "expected": [
+   "cpp:S131"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Always initialize variables at declaration",
+  "expected": [
+   "cpp:S5523",
+   "cpp:S836",
+   "cpp:M23_321"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Use std::array or std::vector instead of C arrays",
+  "expected": [
+   "cpp:S5945",
+   "cpp:M23_356"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Prefer enum class over plain enums",
+  "expected": [
+   "cpp:S3642",
+   "cpp:M23_338"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Don't use std::endl, use '\\n'",
+  "expected": [
+   "cpp:S5946"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Macros should not be used for constants, prefer constexpr",
+  "expected": [
+   "cpp:S5028"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Avoid global mutable state",
+  "expected": [
+   "cpp:S5421",
+   "cpp:M23_388"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Pass big objects by const reference",
+  "expected": [
+   "cpp:S1238"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "no raw malloc/free in C++ code",
+  "expected": [
+   "cpp:S1231",
+   "cpp:S1232"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "use weak hashing like MD5 or SHA1 is forbidden",
+  "expected": [
+   "cpp:S4790"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "use cryptographically secure RNG for tokens, not rand()",
+  "expected": [
+   "cpp:S2245",
+   "cpp:S5020"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Do not throw from destructors",
+  "expected": [
+   "cpp:S1048"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Prefer std::string_view for read-only string params",
+  "expected": [
+   "cpp:S6009",
+   "cpp:S6231"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Use [[nodiscard]] on functions returning error codes",
+  "expected": [
+   "cpp:S6007",
+   "cpp:S5277"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Check return values of allocation functions",
+  "expected": [
+   "cpp:S8986"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "temp files must not be created with tmpnam",
+  "expected": [
+   "cpp:S5824"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Functions should have a single return",
+  "expected": [
+   "cpp:S1005",
+   "cpp:S1142"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "TODO comments must reference a ticket",
+  "expected": [
+   "cpp:S1707",
+   "cpp:S1135"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Use CMake targets, never raw include_directories",
+  "expected": [],
+  "lang": "en"
+ },
+ {
+  "text": "Public headers must live under include/<project>/",
+  "expected": [],
+  "lang": "en"
+ },
+ {
+  "text": "Every class needs a unit test in tests/",
+  "expected": [],
+  "lang": "en"
+ },
+ {
+  "text": "Dependencies pinned via vcpkg manifest",
+  "expected": [],
+  "lang": "en"
+ },
+ {
+  "text": "Branch names start with feat/ or fix/",
+  "expected": [],
+  "lang": "en"
+ }
+]

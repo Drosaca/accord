@@ -1,0 +1,10 @@
+llvm_llvm-project.yaml	llvm/llvm-project	.clang-tidy	ad9eb0d01649d82b17b68fa66fac2ae0a31744db	2025-11-10
+grpc_grpc.yaml	grpc/grpc	.clang-tidy	048ea424201ec6b69fe8eb1a1c13303074c8e917	2025-01-08
+envoyproxy_envoy.yaml	envoyproxy/envoy	.clang-tidy	c8f5228803869f74c655efc782e2c2ed5eb08dca	2026-08-13
+ClickHouse_ClickHouse.yaml	ClickHouse/ClickHouse	.clang-tidy	3fd2c7ce6a0291a889a3d3c2f04d1cdc26c67cc8	2026-11-15
+pytorch_pytorch.yaml	pytorch/pytorch	.clang-tidy	34fbe9e6e29430e1820fc960e50530a3e1d75821	2026-07-26
+nlohmann_json.yaml	nlohmann/json	.clang-tidy	330fbead59a5a5c7a90705151b49ab56edb98151	2026-10-25
+catchorg_Catch2.yaml	catchorg/Catch2	.clang-tidy	11a96e186af8b2779d93e550217e9c95d3f89371	2026-04-24
+duckdb_duckdb.yaml	duckdb/duckdb	.clang-tidy	581ef1cd17148f949d85781e65292219903363c6	2026-09-15
+googleapis_google-cloud-cpp.yaml	googleapis/google-cloud-cpp	.clang-tidy	c9bdeeb9e79764cc3d2194c474e3f89bf7a074a0	2026-02-18
+fmtlib_fmt.yaml	fmtlib/fmt	.clang-tidy	053d26294434443c1da8b467a729a30714295921	2025-09-03

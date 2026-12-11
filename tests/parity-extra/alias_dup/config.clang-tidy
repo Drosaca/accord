@@ -1,0 +1,1 @@
+Checks: 'cert-dcl03-c,misc-static-assert,hicpp-no-assembler,cppcoreguidelines-avoid-goto,hicpp-avoid-goto'

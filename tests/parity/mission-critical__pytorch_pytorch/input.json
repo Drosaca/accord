@@ -1,0 +1,6 @@
+{
+ "sonar": "tests/fixtures/real/sonar/mission-critical.xml",
+ "sonar_effective": "tests/fixtures/real/sonar/mission-critical.xml",
+ "tidy": "tests/fixtures/real/tidy/pytorch_pytorch.yaml",
+ "tidy_effective": "tests/fixtures/real/tidy/pytorch_pytorch.yaml"
+}

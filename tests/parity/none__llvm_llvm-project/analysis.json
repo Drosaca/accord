@@ -1,0 +1,1074 @@
+{
+ "inherit": false,
+ "meta": {
+  "profile": "Dérivé du .clang-tidy",
+  "clang-tidy": "23.1.4",
+  "cfamily": "6.85.0 (build 102562)",
+  "date": "2026-12-02",
+  "cases": 83
+ },
+ "sonar": {
+  "enabled": 29
+ },
+ "tidy": {
+  "enabled": 39,
+  "primary": 39,
+  "forced_silent": 0
+ },
+ "unknown": {
+  "sonar": [],
+  "sonar_params": [],
+  "globs": [],
+  "options": []
+ },
+ "unknown_reasons": {
+  "sonar": {},
+  "sonar_params": {},
+  "globs": {},
+  "options": {}
+ },
+ "suspects": {
+  "sonar": {},
+  "tidy": {}
+ },
+ "duplicates": [],
+ "overlaps": [
+  {
+   "a": "cpp:M23_135",
+   "b": "misc-anonymous-namespace-in-header",
+   "relation": "partial",
+   "note": "both flag unnamed namespaces in header files. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 0/0",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_187",
+   "b": "misc-throw-by-value-catch-by-reference",
+   "relation": "partial",
+   "note": "tidy flags throwing pointers but exempts string literals; also has unrelated catch rules",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "5/14",
+    "sonar_on_tidy_tests_rate": 0.3571,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 14,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:M23_196",
+   "b": "misc-throw-by-value-catch-by-reference",
+   "relation": "partial",
+   "note": "catch part matches (flags catch by value/pointer); tidy also enforces throw-by-value",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "3/14",
+    "sonar_on_tidy_tests_rate": 0.2143,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 14,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S100",
+   "b": "readability-identifier-naming",
+   "relation": "partial",
+   "note": "[cas exécuté knowledge/cases/s100-identifier-naming : verdict fix_conflict (conflit de correctif prouvé), avec témoin positif] configurable naming check; covers functions when FunctionCase etc. are set. Recouvrement ET conflit conditionnel : avec FunctionCase=lower_case, le correctif de tidy renomme fooBar en foobar et S100 (regex par défaut) se déclenche, voir knowledge/cases/s100-identifier-naming (clang-tidy 23.1.4, CFamily 6.85.0) ; le conflit n'existe qu'avec une convention de nommage différente de celle de Sonar. Muet sans une option de nommage du périmètre (requires_any : Case, Prefix, Suffix ou HungarianPrefix d'un des genres du lien de knowledge/params.json, mesuré clang-tidy 23.1.4 : IgnoredRegexp seul n'active rien ; ancienne condition unique readability-identifier-naming.FunctionCase=set (les genres spécialisés GlobalFunctionCase, MethodCase... activent aussi une partie des fonctions) (vérifié clang-tidy 23.1.4, tests/regression/test_f_r1_2.py)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "0/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "14/582",
+    "sonar_on_tidy_tests_rate": 0.0241,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 582,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 114
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S1000",
+   "b": "misc-anonymous-namespace-in-header",
+   "relation": "partial",
+   "note": "both flag unnamed namespaces in headers. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/1, tidy sur ces exemples 0/1, Sonar sur les tests du check 0/0",
+   "execution": "non testable",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S101",
+   "b": "readability-identifier-naming",
+   "relation": "partial",
+   "note": "configurable naming check; covers classes when ClassCase etc. are set. Muet sans une option de nommage du périmètre (requires_any : Case, Prefix, Suffix ou HungarianPrefix d'un des genres du lien de knowledge/params.json, mesuré clang-tidy 23.1.4 : IgnoredRegexp seul n'active rien ; ancienne condition unique readability-identifier-naming.ClassCase=set (vérifié clang-tidy 23.1.4, tests/regression/test_f_r1_2.py)",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "10/582",
+    "sonar_on_tidy_tests_rate": 0.0172,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 582,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 114
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1035",
+   "b": "misc-throw-by-value-catch-by-reference",
+   "relation": "partial",
+   "note": "Tidy flags throw expressions of pointer type (throw by value), same defect. Rétrogradé exact -> partial (audit R1) : le check signale aussi la capture d'exception par valeur (partie de S1044) : S1035 n'en couvre que le throw de pointeur ; exécution : Sonar sur ses exemples non conformes 2/2, tidy sur ces exemples 2/2, Sonar sur les tests du check 5/14",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "5/14",
+    "sonar_on_tidy_tests_rate": 0.3571,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 14,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S1044",
+   "b": "misc-throw-by-value-catch-by-reference",
+   "relation": "partial",
+   "note": "Tidy flags catching class-type exceptions by value; same defect. Rétrogradé exact -> partial (audit R1) : le check signale aussi le throw de pointeur (partie de S1035) : S1044 n'en couvre que la capture par valeur ; équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/1, tidy sur ces exemples 0/1, Sonar sur les tests du check 3/14",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "3/14",
+    "sonar_on_tidy_tests_rate": 0.2143,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 14,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S116",
+   "b": "readability-identifier-naming",
+   "relation": "partial",
+   "note": "Configurable; matches only with Member/PrivateMember/ClassMember case options set. Muet sans une option de nommage du périmètre (requires_any : Case, Prefix, Suffix ou HungarianPrefix d'un des genres du lien de knowledge/params.json, mesuré clang-tidy 23.1.4 : IgnoredRegexp seul n'active rien ; ancienne condition unique readability-identifier-naming.MemberCase=set (vérifié clang-tidy 23.1.4, tests/regression/test_f_r1_2.py)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "63/582",
+    "sonar_on_tidy_tests_rate": 0.1082,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 582,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 114
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S117",
+   "b": "readability-identifier-naming",
+   "relation": "partial",
+   "note": "Configurable; matches only with LocalVariable/Parameter case options set. Muet sans une option de nommage du périmètre (requires_any : Case, Prefix, Suffix ou HungarianPrefix d'un des genres du lien de knowledge/params.json, mesuré clang-tidy 23.1.4 : IgnoredRegexp seul n'active rien ; ancienne condition unique readability-identifier-naming.LocalVariableCase=set (ParameterCase couvre la partie paramètres) (vérifié clang-tidy 23.1.4, tests/regression/test_f_r1_2.py)",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "19/582",
+    "sonar_on_tidy_tests_rate": 0.0326,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 582,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 114
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1236",
+   "b": "misc-unconventional-assign-operator",
+   "relation": "partial",
+   "note": "Tidy requires Class& return (non-const) and return *this; same defect ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 9/10 (90 %), Sonar sur les lignes de test du check 7/17 (41 %)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "7/17",
+    "sonar_on_tidy_tests_rate": 0.4118,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 17,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 8,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S1265",
+   "b": "misc-new-delete-overloads",
+   "relation": "partial",
+   "note": "Both flag operator new overloads without matching operator delete (DCL54-CPP) ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 1/2 (50 %), Sonar sur les lignes de test du check 7/9 (78 %)",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "7/9",
+    "sonar_on_tidy_tests_rate": 0.7778,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 9,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1642",
+   "b": "readability-identifier-naming",
+   "relation": "partial",
+   "note": "StructCase enforces case style/prefix, not an arbitrary regex. Muet sans une option de nommage du périmètre (requires_any : Case, Prefix, Suffix ou HungarianPrefix d'un des genres du lien de knowledge/params.json, mesuré clang-tidy 23.1.4 : IgnoredRegexp seul n'active rien ; ancienne condition unique readability-identifier-naming.StructCase=set (clang-tidy retombe sur ClassCase pour un struct si StructCase manque : ClassCase seul suffit aussi) (vérifié clang-tidy 23.1.4, tests/regression/test_f_r1_2.py)",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "5/582",
+    "sonar_on_tidy_tests_rate": 0.0086,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 582,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 114
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1709",
+   "b": "misc-explicit-constructor",
+   "relation": "partial",
+   "note": "Both require explicit on single-arg ctors and conversion operators ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 2/2 (100 %), Sonar sur les lignes de test du check 10/17 (59 %)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "2/2",
+    "tidy_on_sonar_nc": "2/2",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "10/17",
+    "sonar_on_tidy_tests_rate": 0.5882,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 17,
+     "tidy_on_sonar_nc": 2
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 2
+    }
+   }
+  },
+  {
+   "a": "cpp:S1764",
+   "b": "misc-redundant-expression",
+   "relation": "partial",
+   "note": "Both flag identical operands on both sides of binary operators ; Rétrogradé exact -> partial (audit R2, seuil 80 %) : tidy sur les exemples non conformes Sonar 6/6 (100 %), Sonar sur les lignes de test du check 63/305 (21 %), contre-exemple mesuré : knowledge/cases/s1764-redundant-expression",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "6/6",
+    "tidy_on_sonar_nc": "6/6",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "63/81",
+    "sonar_on_tidy_tests_rate": 0.7778,
+    "counter_examples": [
+     "s1764-redundant-expression"
+    ],
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 81,
+     "tidy_on_sonar_nc": 6
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 224,
+     "tidy_tests_not_compiling": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S1878",
+   "b": "readability-identifier-naming",
+   "relation": "partial",
+   "note": "UnionCase enforces case style/prefix, not an arbitrary regex. Muet sans une option de nommage du périmètre (requires_any : Case, Prefix, Suffix ou HungarianPrefix d'un des genres du lien de knowledge/params.json, mesuré clang-tidy 23.1.4 : IgnoredRegexp seul n'active rien ; ancienne condition unique readability-identifier-naming.UnionCase=set (vérifié clang-tidy 23.1.4, tests/regression/test_f_r1_2.py)",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/582",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 582,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 114
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S2245",
+   "b": "misc-predictable-rand",
+   "relation": "partial",
+   "note": "Flags rand()/std::rand only; Sonar also flags std <random> engines in security contexts",
+   "execution": "échantillon insuffisant",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "1/1",
+    "tidy_on_sonar_nc_rate": 1.0,
+    "sonar_on_tidy_tests": "3/3",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 3,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S2342",
+   "b": "readability-identifier-naming",
+   "relation": "partial",
+   "note": "EnumCase/Prefix options; regex vs case styles. Muet sans une option de nommage du périmètre (requires_any : Case, Prefix, Suffix ou HungarianPrefix d'un des genres du lien de knowledge/params.json, mesuré clang-tidy 23.1.4 : IgnoredRegexp seul n'active rien ; ancienne condition unique readability-identifier-naming.EnumCase=set (vérifié clang-tidy 23.1.4, tests/regression/test_f_r1_2.py)",
+   "execution": "sous le seuil",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "3/582",
+    "sonar_on_tidy_tests_rate": 0.0052,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 582,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 114
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S2583",
+   "b": "misc-redundant-expression",
+   "relation": "partial",
+   "note": "finds always-true/false expressions syntactically; Sonar is path-sensitive",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/81",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 81,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 224,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5020",
+   "b": "misc-predictable-rand",
+   "relation": "partial",
+   "note": "flags std::rand only; Sonar also srand and random_shuffle",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "3/3",
+    "sonar_on_tidy_tests_rate": 1.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 3,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S5259",
+   "b": "llvm-header-guard",
+   "relation": "partial",
+   "note": "enforces LLVM guard naming; mismatched #define is also caught by clang -Wheader-guard",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/0",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 0,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S6994",
+   "b": "misc-static-assert",
+   "relation": "partial",
+   "note": "both flag assert() whose condition is a compile-time constant and suggest static_assert. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/2, tidy sur ces exemples 0/2, Sonar sur les tests du check 1/11",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "1/11",
+    "sonar_on_tidy_tests_rate": 0.0909,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 11,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 2,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S7012",
+   "b": "misc-static-assert",
+   "relation": "partial",
+   "note": "flags constant assert conditions incl. always-true ones, suggesting static_assert; Sonar targets trivially-true typos",
+   "execution": "non observé",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/11",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 11,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 3,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S831",
+   "b": "misc-use-internal-linkage",
+   "relation": "partial",
+   "note": "both flag external-linkage functions/vars with no declaration in a header; tidy suggests static/anon namespace. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/0, tidy sur ces exemples 0/0, Sonar sur les tests du check 27/41",
+   "execution": "un seul côté mesuré",
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "25/38",
+    "sonar_on_tidy_tests_rate": 0.6579,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 38,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 3
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  }
+ ],
+ "gated": [
+  {
+   "a": "cpp:S1543",
+   "b": "readability-identifier-naming",
+   "relation": "partial",
+   "note": "MacroDefinitionCase enforces case style/prefix, not an arbitrary regex. Muet sans une option de nommage du périmètre (requires_any : Case, Prefix, Suffix ou HungarianPrefix d'un des genres du lien de knowledge/params.json, mesuré clang-tidy 23.1.4 : IgnoredRegexp seul n'active rien ; ancienne condition unique readability-identifier-naming.MacroDefinitionCase=set (vérifié clang-tidy 23.1.4, tests/regression/test_f_r1_2.py)",
+   "execution": "sous le seuil",
+   "requires_any": [
+    {
+     "readability-identifier-naming.MacroDefinitionCase": "set"
+    },
+    {
+     "readability-identifier-naming.DefaultCase": "set"
+    }
+   ],
+   "values": {},
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "5/582",
+    "sonar_on_tidy_tests_rate": 0.0086,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 582,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 114
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S2304",
+   "b": "readability-identifier-naming",
+   "relation": "partial",
+   "note": "NamespaceCase/Prefix options; Sonar uses a regex, tidy uses case styles. Muet sans une option de nommage du périmètre (requires_any : Case, Prefix, Suffix ou HungarianPrefix d'un des genres du lien de knowledge/params.json, mesuré clang-tidy 23.1.4 : IgnoredRegexp seul n'active rien ; ancienne condition unique readability-identifier-naming.NamespaceCase=set (vérifié clang-tidy 23.1.4, tests/regression/test_f_r1_2.py)",
+   "execution": "sous le seuil",
+   "requires_any": [
+    {
+     "readability-identifier-naming.NamespaceCase": "set"
+    },
+    {
+     "readability-identifier-naming.DefaultCase": "set"
+    },
+    {
+     "readability-identifier-naming.InlineNamespaceCase": "set"
+    }
+   ],
+   "values": {},
+   "measure": {
+    "sonar_own": "1/1",
+    "tidy_on_sonar_nc": "0/1",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "2/582",
+    "sonar_on_tidy_tests_rate": 0.0034,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 582,
+     "tidy_on_sonar_nc": 1
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 114
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 1
+    }
+   }
+  },
+  {
+   "a": "cpp:S2343",
+   "b": "readability-identifier-naming",
+   "relation": "partial",
+   "note": "EnumConstantCase/ScopedEnumConstantCase options. Muet sans une option de nommage du périmètre (requires_any : Case, Prefix, Suffix ou HungarianPrefix d'un des genres du lien de knowledge/params.json, mesuré clang-tidy 23.1.4 : IgnoredRegexp seul n'active rien ; ancienne condition unique readability-identifier-naming.EnumConstantCase=set (vérifié clang-tidy 23.1.4, tests/regression/test_f_r1_2.py)",
+   "execution": "un seul côté mesuré",
+   "requires_any": [
+    {
+     "readability-identifier-naming.EnumConstantCase": "set"
+    },
+    {
+     "readability-identifier-naming.ConstantCase": "set"
+    },
+    {
+     "readability-identifier-naming.DefaultCase": "set"
+    },
+    {
+     "readability-identifier-naming.ScopedEnumConstantCase": "set"
+    }
+   ],
+   "values": {},
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "12/582",
+    "sonar_on_tidy_tests_rate": 0.0206,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 582,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 0,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 114
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  },
+  {
+   "a": "cpp:S6221",
+   "b": "readability-identifier-naming",
+   "relation": "partial",
+   "note": "ConceptCase/Prefix/Suffix enforce concept naming; Sonar uses a single regex. Muet sans une option de nommage du périmètre (requires_any : Case, Prefix, Suffix ou HungarianPrefix d'un des genres du lien de knowledge/params.json, mesuré clang-tidy 23.1.4 : IgnoredRegexp seul n'active rien ; ancienne condition unique readability-identifier-naming.ConceptCase=set (vérifié clang-tidy 23.1.4, tests/regression/test_f_r1_2.py)",
+   "execution": "non observé",
+   "requires_any": [
+    {
+     "readability-identifier-naming.ConceptCase": "set"
+    },
+    {
+     "readability-identifier-naming.DefaultCase": "set"
+    }
+   ],
+   "values": {},
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "0/582",
+    "sonar_on_tidy_tests_rate": 0.0,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 582,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 114
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  }
+ ],
+ "alias_unexamined": [
+  {
+   "a": "cpp:S4334",
+   "b": "llvm-qualified-auto",
+   "relation": "partial",
+   "note": "both require auto* when auto deduces a raw pointer. Rétrogradé exact -> partial (audit R1) : équivalence non montrée dans les deux sens (exact exige tidy sur les exemples non conformes Sonar ET Sonar sur les lignes de test du check) ; exécution : Sonar sur ses exemples non conformes 0/1, tidy sur ces exemples 0/1, Sonar sur les tests du check 46/69",
+   "execution": "un seul côté mesuré",
+   "own_defaults": [
+    "AddConstToQualified"
+   ],
+   "measure": {
+    "sonar_own": "0/0",
+    "tidy_on_sonar_nc": "0/0",
+    "tidy_on_sonar_nc_rate": 0.0,
+    "sonar_on_tidy_tests": "46/69",
+    "sonar_on_tidy_tests_rate": 0.6667,
+    "sample": {
+     "min": 3,
+     "sonar_on_tidy_tests": 69,
+     "tidy_on_sonar_nc": 0
+    },
+    "excluded": {
+     "sonar_nc_not_compiling": 1,
+     "tidy_tests_not_analysed_by_sonar": 0,
+     "tidy_tests_not_compiling": 0
+    },
+    "small_sample": {
+     "min": 3,
+     "n": 0
+    }
+   }
+  }
+ ],
+ "alias_duplicates": [],
+ "conflicts": [
+  {
+   "a": "cpp:S100",
+   "b": "readability-identifier-naming",
+   "status": "prouvé",
+   "verdict": "fix_conflict",
+   "active": false,
+   "resolve": {},
+   "cases": [
+    "s100-identifier-naming"
+   ],
+   "controlled": true,
+   "fix": "auto",
+   "both": true,
+   "why": "nommage harmonisé : la regex Sonar accepte les noms que le correctif clang-tidy produit",
+   "inactive": "resolved"
+  }
+ ],
+ "params": [
+  {
+   "type": "naming",
+   "sonar": "cpp:S116",
+   "tidy": "readability-identifier-naming.Member",
+   "situations": [
+    "champ public",
+    "champ protégé",
+    "champ privé",
+    "champ const"
+   ],
+   "style": "CamelCase",
+   "prefix": "",
+   "suffix": "",
+   "regex": "^[a-z][a-zA-Z0-9]*$",
+   "refused": [
+    "A1",
+    "Foo",
+    "FooBar",
+    "FooBarBaz",
+    "Get2D",
+    "GetUrl",
+    "ParseHttpRequest",
+    "Vec2Norm",
+    "X",
+    "XY"
+   ],
+   "refused_kept": [
+    "HTTP",
+    "XMLHttpRequest"
+   ]
+  },
+  {
+   "type": "naming",
+   "sonar": "cpp:S117",
+   "tidy": "readability-identifier-naming.Variable",
+   "situations": [
+    "variable locale",
+    "pointeur local",
+    "constante locale",
+    "pointeur local const",
+    "variable locale constexpr",
+    "variable locale static"
+   ],
+   "style": "CamelCase",
+   "prefix": "",
+   "suffix": "",
+   "regex": "^[a-z][a-zA-Z0-9]*$",
+   "refused": [
+    "A1",
+    "Foo",
+    "FooBar",
+    "FooBarBaz",
+    "Get2D",
+    "GetUrl",
+    "ParseHttpRequest",
+    "Vec2Norm",
+    "X",
+    "XY"
+   ],
+   "refused_kept": [
+    "HTTP",
+    "XMLHttpRequest"
+   ]
+  },
+  {
+   "type": "naming",
+   "sonar": "cpp:S117",
+   "tidy": "readability-identifier-naming.Parameter",
+   "situations": [
+    "paramètre",
+    "paramètre const",
+    "paramètre pointeur",
+    "paramètre pointeur const",
+    "paquet de paramètres"
+   ],
+   "style": "CamelCase",
+   "prefix": "",
+   "suffix": "",
+   "regex": "^[a-z][a-zA-Z0-9]*$",
+   "refused": [
+    "A1",
+    "Foo",
+    "FooBar",
+    "FooBarBaz",
+    "Get2D",
+    "GetUrl",
+    "ParseHttpRequest",
+    "Vec2Norm",
+    "X",
+    "XY"
+   ],
+   "refused_kept": [
+    "HTTP",
+    "XMLHttpRequest"
+   ]
+  }
+ ],
+ "params_uncompared": [],
+ "only_sonar": [],
+ "only_tidy": [
+  "llvm-formatv-string",
+  "llvm-include-order",
+  "llvm-namespace-comment",
+  "llvm-prefer-isa-or-dyn-cast-in-conditionals",
+  "llvm-prefer-register-over-unsigned",
+  "llvm-prefer-static-over-anonymous-namespace",
+  "llvm-redundant-casting",
+  "llvm-twine-local",
+  "llvm-type-switch-case-types",
+  "llvm-use-new-mlir-op-builder",
+  "llvm-use-ranges",
+  "llvm-use-vector-utils",
+  "misc-confusable-identifiers",
+  "misc-coroutine-hostile-raii",
+  "misc-definitions-in-headers",
+  "misc-header-include-cycle",
+  "misc-misleading-bidirectional",
+  "misc-misleading-identifier",
+  "misc-misplaced-const",
+  "misc-multiple-inheritance",
+  "misc-non-copyable-objects",
+  "misc-override-with-different-visibility",
+  "misc-static-initialization-cycle",
+  "misc-uniqueptr-reset-release",
+  "misc-unused-alias-decls",
+  "misc-unused-using-decls",
+  "readability-else-after-return"
+ ],
+ "coverage": {
+  "cross_pairs_reviewed": 29,
+  "cross_pairs_possible": 1131,
+  "cross_pairs_by_evidence": {
+   "confirmees_par_execution": 0,
+   "mesurees_sous_le_seuil": 9,
+   "mesurees_sans_conclusion": 18,
+   "cas_execute_seulement": 0,
+   "relues_seulement": 2,
+   "jamais_examinees": 1102
+  },
+  "compiler_diagnostics": [
+   "clang-diagnostic-*"
+  ],
+  "sonar_never_reviewed": 0,
+  "tidy_never_reviewed": 18,
+  "same_tool_pairs_with_case": 0,
+  "same_tool_pairs_examined": {
+   "tidy": 0,
+   "sonar": 0
+  },
+  "same_tool_pairs_possible": {
+   "tidy": 741,
+   "sonar": 406
+  }
+ }
+}

@@ -1,0 +1,461 @@
+{
+ "$id": "https://accord.local/knowledge-bundle.schema.json",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "configgen": {
+   "additionalProperties": false,
+   "properties": {
+    "extras": {
+     "type": "object"
+    },
+    "policies": {
+     "type": "object"
+    }
+   },
+   "required": [
+    "extras",
+    "policies"
+   ],
+   "type": "object"
+  },
+  "coverage": {
+   "properties": {
+    "checks_tidy": {
+     "type": "integer"
+    },
+    "paires_croisees_total": {
+     "type": "integer"
+    },
+    "regles_sonar": {
+     "type": "integer"
+    }
+   },
+   "required": [
+    "regles_sonar",
+    "checks_tidy",
+    "paires_croisees_total"
+   ],
+   "type": "object"
+  },
+  "generated": {
+   "type": "string"
+  },
+  "kb": {
+   "additionalProperties": false,
+   "description": "Every key analyze.load_kb returns; validation and validation_rows keys are 'sonar|tidy' strings.",
+   "properties": {
+    "cases": {
+     "items": {
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "date": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "extras": {
+     "type": "object"
+    },
+    "mapping": {
+     "items": {
+      "type": "object"
+     },
+     "type": "array"
+    },
+    "params": {
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "sonar_defaults": {
+     "additionalProperties": {
+      "type": "object"
+     },
+     "type": "object"
+    },
+    "sonar_keys": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "sonar_meta": {
+     "additionalProperties": false,
+     "properties": {
+      "params": {
+       "type": "object"
+      },
+      "renamed": {
+       "type": "object"
+      },
+      "status": {
+       "type": "object"
+      },
+      "templates": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      }
+     },
+     "required": [
+      "params",
+      "renamed",
+      "status",
+      "templates"
+     ],
+     "type": "object"
+    },
+    "tidy": {
+     "additionalProperties": {
+      "additionalProperties": false,
+      "properties": {
+       "alias_of": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "options": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       }
+      },
+      "required": [
+       "alias_of",
+       "options"
+      ],
+      "type": "object"
+     },
+     "type": "object"
+    },
+    "tidy_defaults": {
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "tidy_global": {
+     "items": {
+      "type": "string"
+     },
+     "type": "array"
+    },
+    "tidy_options": {
+     "type": [
+      "object",
+      "null"
+     ]
+    },
+    "tidy_removed": {
+     "type": "object"
+    },
+    "validation": {
+     "propertyNames": {
+      "pattern": "^[^|]+\\|[^|]+$"
+     },
+     "type": "object"
+    },
+    "validation_rows": {
+     "additionalProperties": {
+      "type": "object"
+     },
+     "propertyNames": {
+      "pattern": "^[^|]+\\|[^|]+$"
+     },
+     "type": "object"
+    },
+    "validation_summary": {
+     "type": "object"
+    },
+    "versions": {
+     "type": "object"
+    }
+   },
+   "required": [
+    "sonar_defaults",
+    "sonar_meta",
+    "tidy_options",
+    "tidy_removed",
+    "tidy_global",
+    "tidy_defaults",
+    "validation",
+    "validation_rows",
+    "validation_summary",
+    "mapping",
+    "extras",
+    "tidy",
+    "sonar_keys",
+    "cases",
+    "versions",
+    "date",
+    "params"
+   ],
+   "type": "object"
+  },
+  "labels": {
+   "additionalProperties": false,
+   "properties": {
+    "status": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "type": "object"
+    },
+    "verdict": {
+     "additionalProperties": {
+      "type": "string"
+     },
+     "type": "object"
+    }
+   },
+   "required": [
+    "status",
+    "verdict"
+   ],
+   "type": "object"
+  },
+  "profiles": {
+   "additionalProperties": {
+    "items": {
+     "type": "string"
+    },
+    "type": "array"
+   },
+   "properties": {
+    "default": {
+     "type": "string"
+    }
+   },
+   "required": [
+    "default"
+   ],
+   "type": "object"
+  },
+  "schema_version": {
+   "const": 1
+  },
+  "sonar_rules_ui": {
+   "items": {
+    "additionalProperties": false,
+    "properties": {
+     "examples": {
+      "items": {
+       "additionalProperties": false,
+       "properties": {
+        "code": {
+         "type": "string"
+        },
+        "kind": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "code",
+        "kind"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "key": {
+      "type": "string"
+     },
+     "keywords_en": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "keywords_fr": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "name": {
+      "type": "string"
+     },
+     "params": {
+      "items": {
+       "additionalProperties": false,
+       "properties": {
+        "default": {
+         "type": [
+          "string",
+          "null"
+         ]
+        },
+        "key": {
+         "type": "string"
+        },
+        "type": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "default",
+        "key",
+        "type"
+       ],
+       "type": "object"
+      },
+      "type": "array"
+     },
+     "refs": {
+      "properties": {
+       "cert": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "cppcg": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "cwe": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       "misra": {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       }
+      },
+      "required": [
+       "cert",
+       "cwe",
+       "misra",
+       "cppcg"
+      ],
+      "type": "object"
+     },
+     "repo": {
+      "type": "string"
+     },
+     "severity": {
+      "type": "string"
+     },
+     "status": {
+      "type": "string"
+     },
+     "summary": {
+      "maxLength": 400,
+      "type": "string"
+     },
+     "tags": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array"
+     },
+     "title_fr": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "examples",
+     "key",
+     "keywords_en",
+     "keywords_fr",
+     "name",
+     "params",
+     "refs",
+     "repo",
+     "severity",
+     "status",
+     "summary",
+     "tags",
+     "title_fr",
+     "type"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "tidy_checks_ui": {
+   "items": {
+    "additionalProperties": false,
+    "properties": {
+     "alias_of": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "module": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "summary": {
+      "maxLength": 400,
+      "type": "string"
+     }
+    },
+    "required": [
+     "alias_of",
+     "module",
+     "name",
+     "summary"
+    ],
+    "type": "object"
+   },
+   "type": "array"
+  },
+  "versions": {
+   "additionalProperties": false,
+   "properties": {
+    "cfamily": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "clang-tidy": {
+     "type": [
+      "string",
+      "null"
+     ]
+    }
+   },
+   "required": [
+    "cfamily",
+    "clang-tidy"
+   ],
+   "type": "object"
+  }
+ },
+ "required": [
+  "schema_version",
+  "generated",
+  "versions",
+  "kb",
+  "profiles",
+  "sonar_rules_ui",
+  "tidy_checks_ui",
+  "labels",
+  "coverage",
+  "configgen"
+ ],
+ "title": "Accord knowledge bundle",
+ "type": "object"
+}

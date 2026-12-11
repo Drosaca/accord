@@ -1,0 +1,6 @@
+{
+ "sonar": null,
+ "sonar_effective": "derived.sonar.xml",
+ "tidy": "tests/fixtures/real/tidy/ClickHouse_ClickHouse.yaml",
+ "tidy_effective": "tests/fixtures/real/tidy/ClickHouse_ClickHouse.yaml"
+}

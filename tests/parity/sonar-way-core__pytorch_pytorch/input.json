@@ -1,0 +1,6 @@
+{
+ "sonar": "tests/fixtures/real/sonar/sonar-way-core.xml",
+ "sonar_effective": "tests/fixtures/real/sonar/sonar-way-core.xml",
+ "tidy": "tests/fixtures/real/tidy/pytorch_pytorch.yaml",
+ "tidy_effective": "tests/fixtures/real/tidy/pytorch_pytorch.yaml"
+}

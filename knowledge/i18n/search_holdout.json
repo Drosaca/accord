@@ -1,0 +1,348 @@
+[
+ {
+  "text": "Les noms de classes doivent etre en PascalCase",
+  "expected": [
+   "cpp:S101"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Les fonctions doivent s'appeler en camelCase",
+  "expected": [
+   "cpp:S100"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Les attributs de classe sont préfixés par m_ et en minuscules",
+  "expected": [
+   "cpp:S116"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Pas d'espaces en fin de ligne",
+  "expected": [
+   "cpp:S1131"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Pas de fuites mémoire : tout ce qui est alloué doit être libéré",
+  "expected": [
+   "cpp:S3584",
+   "cpp:S5950"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Une fonction ne doit pas depasser 50 lignes",
+  "expected": [
+   "cpp:S138"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Maximum 5 paramêtres par fonction",
+  "expected": [
+   "cpp:S107"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Interdit d'utiliser des nombres magiques dans le code",
+  "expected": [
+   "cpp:S109"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Ne jamais écrire using namespace dans un header",
+  "expected": [
+   "cpp:S1003",
+   "cpp:S1001"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Ne pas lancer d'exception générique comme std::exception ou std::runtime_error",
+  "expected": [
+   "cpp:S112"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Les exceptions sont attrapées par référence",
+  "expected": [
+   "cpp:S1044"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Un destructeur ne doit jamais lever d'exception",
+  "expected": [
+   "cpp:S1048",
+   "cpp:S3654"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Utiliser nullptr à la place de NULL ou 0",
+  "expected": [
+   "cpp:S4962"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Les constructeurs à un argument doivent être explicit",
+  "expected": [
+   "cpp:S1709"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Toujours mettre override sur les méthodes virtuelles redéfinies",
+  "expected": [
+   "cpp:S3471"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Pas de code mis en commentaire dans les sources",
+  "expected": [
+   "cpp:S125"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Aucun mot de passe en dur dans le code",
+  "expected": [
+   "cpp:S2068"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Le goto est interdit",
+  "expected": [
+   "cpp:S907"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Verouiller les mutex avec un lock_guard, jamais avec lock()/unlock() à la main",
+  "expected": [
+   "cpp:S5506",
+   "cpp:S5997"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "On ne détache jamais un thread",
+  "expected": [
+   "cpp:S5962"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Interdit d'utiliser les conversions de type à la C, utiliser static_cast",
+  "expected": [
+   "cpp:S871",
+   "cpp:S5303"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Initialiser les variables locales dès leur déclaration",
+  "expected": [
+   "cpp:S5523",
+   "cpp:S836"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "La complexité des fonctions doit rester faible (cyclomatique <= 10)",
+  "expected": [
+   "cpp:S1541",
+   "cpp:S3776"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Une seule sortie (return) par fonction",
+  "expected": [
+   "cpp:S1005",
+   "cpp:S1142"
+  ],
+  "lang": "fr"
+ },
+ {
+  "text": "Chaque message de commit doit référencer un ticket Jira",
+  "expected": [],
+  "lang": "fr"
+ },
+ {
+  "text": "Les commentaires doivent être écrits en français",
+  "expected": [],
+  "lang": "fr"
+ },
+ {
+  "text": "Toute classe publique doit avoir un test unitaire associé",
+  "expected": [],
+  "lang": "fr"
+ },
+ {
+  "text": "L'accolade ouvrante se place sur la ligne suivante (style Allman)",
+  "expected": [],
+  "lang": "fr"
+ },
+ {
+  "text": "Toute dépendance externe doit être validée par le comité d'architecture",
+  "expected": [],
+  "lang": "fr"
+ },
+ {
+  "text": "Les fichiers de logs ne doivent pas dépasser 10 Mo en production",
+  "expected": [],
+  "lang": "fr"
+ },
+ {
+  "text": "Don't use C-style arrays, prefer std::array or std::vector",
+  "expected": [
+   "cpp:S5945"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Avoid function-like macros, use inline functions or templates",
+  "expected": [
+   "cpp:S960"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Never use std::endl, use '\\n'",
+  "expected": [
+   "cpp:S5946"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "No mutable global variables",
+  "expected": [
+   "cpp:S5421"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Source files should not exceed 1000 lines",
+  "expected": [
+   "cpp:S104"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Dont use strcpy or sprintf, they overflow buffers",
+  "expected": [
+   "cpp:S5801",
+   "cpp:S5814",
+   "cpp:S5816",
+   "cpp:S6069"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Max line length is 120 characters",
+  "expected": [
+   "cpp:S103"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "No tab characters, indent with spaces",
+  "expected": [
+   "cpp:S105"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Every file must end with a newline",
+  "expected": [
+   "cpp:S113"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Always use braces for if/else/for/while bodies",
+  "expected": [
+   "cpp:S121",
+   "cpp:S5306",
+   "cpp:S5305"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "MD5 and SHA1 are forbidden for hashing",
+  "expected": [
+   "cpp:S4790"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Do not use rand() for anything security related",
+  "expected": [
+   "cpp:S2245",
+   "cpp:S5020"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Always validate TLS server certificates",
+  "expected": [
+   "cpp:S4830",
+   "cpp:S5527"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "reinterpret_cast is not allowed",
+  "expected": [
+   "cpp:S3630",
+   "cpp:S5275"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Prefer std::jthread over std::thread",
+  "expected": [
+   "cpp:S6168"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "Read-only string parameters should be std::string_view",
+  "expected": [
+   "cpp:S6009"
+  ],
+  "lang": "en"
+ },
+ {
+  "text": "All public APIs must be documented with Doxygen comments",
+  "expected": [],
+  "lang": "en"
+ },
+ {
+  "text": "Do not use Boost in this project",
+  "expected": [],
+  "lang": "en"
+ },
+ {
+  "text": "Run clang-format before every commit",
+  "expected": [],
+  "lang": "en"
+ },
+ {
+  "text": "Every pull request needs two reviewers",
+  "expected": [],
+  "lang": "en"
+ }
+]

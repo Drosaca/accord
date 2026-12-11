@@ -1,0 +1,6 @@
+{
+ "sonar": "tests/fixtures/real/sonar/sonar-way-extended.xml",
+ "sonar_effective": "tests/fixtures/real/sonar/sonar-way-extended.xml",
+ "tidy": "tests/fixtures/real/tidy/llvm_llvm-project.yaml",
+ "tidy_effective": "tests/fixtures/real/tidy/llvm_llvm-project.yaml"
+}

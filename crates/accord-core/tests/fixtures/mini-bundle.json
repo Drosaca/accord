@@ -1,0 +1,5 @@
+{"schema_version":1,"generated":"2026-12-02","versions":{},"kb":{},
+"profiles":{"default":"sonar-way-core","sonar-way-core":["cpp:S1"]},
+"sonar_rules_ui":[{"key":"cpp:S1","name":"R1"}],
+"tidy_checks_ui":[{"name":"abseil-x","module":"abseil"}],
+"labels":{},"coverage":{},"configgen":{}}

@@ -1,0 +1,2 @@
+Checks: 'bugprone-*,clang-analyzer-core.*,-clang-analyzer-core.NullDereference'
+InheritParentConfig: 'x'

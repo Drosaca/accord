@@ -1,0 +1,6 @@
+{
+ "sonar": "tests/fixtures/real/sonar/boup.xml",
+ "sonar_effective": "tests/fixtures/real/sonar/boup.xml",
+ "tidy": "tests/fixtures/real/tidy/nlohmann_json.yaml",
+ "tidy_effective": "tests/fixtures/real/tidy/nlohmann_json.yaml"
+}
