@@ -26,7 +26,7 @@ browser ──► │ main.rs  serves the embedded UI on 127.0.0.1     │
 | `config` | Reads Sonar quality profile backups (XML; DOCTYPE and oversized files are refused) and `.clang-tidy` files (YAML read the way LLVM reads it), including the `Checks` glob semantics. |
 | `derive` | Builds the side that was not loaded (a `.clang-tidy` from Sonar rules, or a Sonar profile from clang-tidy checks, through confirmed exact/partial mapping rows), applies the user's decisions and writes the exports. Sonar leads by default. |
 | `analysis` | Port of rulemap's `analyze`: `pairs` (duplicates, overlaps, gated pairs), `conflicts` (proven conflicts from executed cases), `params` (Sonar parameters ↔ clang-tidy options), `effective` (the effective value of each option). The output must match the Python goldens exactly (see [testing](testing.md)). |
-| `search` | Rule search for My linter: normalisation, accent folding, identifier splitting, stemming, FR/EN synonyms, BM25F scoring over title, keywords and summary. Returns a confidence band per hit (`forte` / `moyenne` / `faible` internally; shown as high / medium / low). |
+| `search` | Rule search for My linter: normalisation, accent folding, identifier splitting, stemming, FR/EN synonyms, BM25F scoring over title, keywords and summary. Returns a confidence band per hit (`forte` / `moyenne` / `faible` internally; shown as high / medium / low). `query_rows` searches with every cell of a table row: identifiers and dates are ignored, a column weighs as much as its values vary, and a rule keeps the better of its whole-row and best single-column scores. |
 | `xlsx` | Excel workbook of the My linter mapping: one row per in-house rule with its Sonar rule, title, type, severity, status, confidence, whether it is active in the loaded profile, clang-tidy equivalent and notes, plus a summary sheet. |
 
 ## accord (server)
@@ -51,7 +51,8 @@ All bodies are JSON unless stated. Errors are `{"erreur": "<message>"}` with a 4
 | POST | `/api/linter/split` | Body: pasted text. Returns the list of individual rules. |
 | GET | `/api/linter/search?q=…&limit=…` | Ranked Sonar rules for a query (limit 1–100, default 8). |
 | GET | `/api/sonar/rules` | The whole Sonar catalogue for the rule picker, with `examples` and `in_profile`. |
-| PUT | `/api/linter/rows` | The My linter rows to put in the next Excel export. |
+| POST | `/api/linter/match` | `{"rows": [["cell", …], …], "limit": 5}`: ranked Sonar rules for each row of an imported table. |
+| PUT | `/api/linter/rows` | The My linter rows to put in the next Excel export: a list of rows, or `{"columns": […], "rows": […]}` where each row has its `cells`. |
 | GET | `/api/export/clang-tidy` | Resolved `.clang-tidy`. |
 | GET | `/api/export/sonar` | Resolved Sonar profile backup (XML). |
 | GET | `/api/export/xlsx` | Excel workbook of the My linter rows. |
@@ -65,6 +66,7 @@ Plain HTML, CSS and ES2020 in `crates/accord/ui`, no framework, no build step, n
 
 - `analyse.js`: Configurations, Analysis, Decisions and Export panels. The `render*`
   functions are pure (data in, HTML out) so they can be tested under Node.
+- `csv.js`: CSV reading and writing, and the layout of the imported columns. Pure, tested under Node.
 - `linter.js`: My linter. A pure reducer holds the state; the DOM layer renders cards and
   the rule picker (filters by type, severity, "in my config", deprecated; detail pane with
   description, code examples, references, parameters and tags).

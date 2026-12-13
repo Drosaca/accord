@@ -19,7 +19,7 @@ for (const i of ['configurations', 'analyse', 'decisions', 'linter', 'export', '
   'count-analyse', 'count-decisions', 'toast', 'analyse-filter', 'analyse-tabs', 'clear-sonar', 'clear-tidy',
   'state-sonar', 'state-tidy', 'badge-sonar', 'badge-tidy']) assert(h.includes(`id="${i}"`), 'missing id ' + i);
 assert(!/compatible/i.test(h), 'forbidden word');
-for (const a of ['app.css', 'linter.css', 'analyse.js', 'linter.js']) assert(h.includes(a), 'asset not linked: ' + a);
+for (const a of ['app.css', 'linter.css', 'analyse.js', 'csv.js', 'linter.js']) assert(h.includes(a), 'asset not linked: ' + a);
 
 // chip classes used by the renderers
 const c = read('app.css');
@@ -28,7 +28,7 @@ for (const k of ['chip-ok', 'chip-warn', 'chip-bad', 'chip-info', 'card', 'badge
 
 // the UI is in English; analysis data keys (EXEC) are the only French literals allowed
 const french = /['"][^'"\n]*\b(Chargement|Termes|Aucun|Aucune|Erreur|règles?|Importer|Exporter|Choisir|Valider|Retirer|Effacer|par défaut)\b/;
-for (const f of ['index.html', 'analyse.js', 'linter.js']) {
+for (const f of ['index.html', 'analyse.js', 'csv.js', 'linter.js']) {
   read(f).split('\n').forEach((line, n) => {
     if (line.trim().startsWith('//') || line.includes('const EXEC')) return;
     assert(!french.test(line), `${f}:${n + 1}: ${line.trim()}`);

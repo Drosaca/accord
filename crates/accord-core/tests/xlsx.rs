@@ -1,5 +1,5 @@
 use accord_core::xlsx::linter_table;
-use accord_core::{Kb, LinterRow, SonarProfile};
+use accord_core::{Kb, LinterRow, LinterTable, SonarProfile};
 use std::io::Write;
 use std::process::{Command, Stdio};
 
@@ -42,7 +42,7 @@ fn text(bytes: &[u8]) -> String {
 #[test]
 fn test_opens_with_zip_reader() {
     let kb = Kb::embedded();
-    let b = linter_table(&[row("Pas de goto", Some("cpp:S907"), "validated")], None, &kb);
+    let b = linter_table(&[row("Pas de goto", Some("cpp:S907"), "validated")], None, None, &kb);
     assert_eq!(&b[..2], b"PK");
     let t = text(&b);
     assert!(t.contains("Pas de goto"));
@@ -55,7 +55,7 @@ fn test_opens_with_zip_reader() {
 #[test]
 fn test_row_without_equivalent_written() {
     let kb = Kb::embedded();
-    let b = linter_table(&[row("In-house rule", None, "no equivalent")], None, &kb);
+    let b = linter_table(&[row("In-house rule", None, "no equivalent")], None, None, &kb);
     let t = text(&b);
     assert!(t.contains("In-house rule"));
     assert!(t.contains("no equivalent"));
@@ -68,7 +68,7 @@ fn test_profile_column_and_unknown_key() {
     p.rules.insert("cpp:S907".into(), Default::default());
     let b = linter_table(
         &[row("a", Some("cpp:S907"), "validated"), row("b", Some("cpp:S99999"), "to validate")],
-        Some(&p),
+        None, Some(&p),
         &kb,
     );
     let t = text(&b);
@@ -79,7 +79,7 @@ fn test_profile_column_and_unknown_key() {
 
 #[test]
 fn test_empty_rows_no_panic() {
-    let b = linter_table(&[], None, &Kb::embedded());
+    let b = linter_table(&[], None, None, &Kb::embedded());
     assert_eq!(&b[..2], b"PK");
     // an empty export says why instead of showing a bare header
     assert!(text(&b).contains("No rules: paste your rules"));
@@ -89,8 +89,32 @@ fn test_empty_rows_no_panic() {
 fn test_overlong_cell_is_cut_not_lost() {
     let kb = Kb::embedded();
     let long = "x".repeat(40000);
-    let bytes = linter_table(&[row(&long, None, "no equivalent"), row("suite", None, "no equivalent")], None, &kb);
+    let bytes = linter_table(&[row(&long, None, "no equivalent"), row("suite", None, "no equivalent")], None, None, &kb);
     let t = text(&bytes);
     assert!(t.contains("xxxxxxxxxx") && t.contains("suite"), "row kept");
     assert!(!t.contains(&"x".repeat(32768)));
+}
+
+#[test]
+fn test_imported_columns_come_first_in_the_given_order() {
+    let table = LinterTable {
+        columns: vec!["Owner".into(), "Rule text".into()],
+        cells: vec![vec!["Alice".into(), "no goto".into()], vec!["=1+1".into()]],
+    };
+    let rows = [row("no goto", Some("cpp:S907"), "validated"), row("short row", None, "no equivalent")];
+    let b = linter_table(&rows, Some(&table), None, &Kb::embedded());
+    let strings = part(&b, "xl/sharedStrings.xml");
+    // shared strings are numbered in writing order: title, subtitle, then the header row
+    let at = |s: &str| strings.find(&format!(">{s}<")).unwrap_or_else(|| panic!("{s} missing in {strings}"));
+    assert!(at("Owner") < at("Rule text") && at("Rule text") < at("Sonar rule") && at("Sonar rule") < at("Notes"));
+    assert!(at("Alice") < at("no goto") && at("no goto") < at("cpp:S907"));
+    assert!(!strings.contains(">No.<") && !strings.contains(">My rule<"));
+    // an imported cell is text, never a formula
+    assert!(strings.contains("=1+1") && !part(&b, "xl/worksheets/sheet1.xml").contains("<f>"));
+}
+
+#[test]
+fn test_imported_table_without_kept_column() {
+    let b = linter_table(&[row("a", Some("cpp:S907"), "validated")], Some(&LinterTable::default()), None, &Kb::embedded());
+    assert!(text(&b).contains("cpp:S907"));
 }

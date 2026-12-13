@@ -414,3 +414,44 @@ async fn test_sonar_rules_carry_code_examples() {
     let kinds: Vec<&str> = s3656["examples"].as_array().unwrap().iter().map(|e| e["kind"].as_str().unwrap()).collect();
     assert!(kinds.contains(&"noncompliant") && kinds.contains(&"compliant"), "{kinds:?}");
 }
+
+#[tokio::test]
+async fn test_match_rows_then_export_the_table() {
+    let a = app();
+    let body = json!({"limit": 3, "rows": [["CPP-001", "pas de goto", "Style"], ["CPP-002", "les noms de classes en PascalCase", "Style"], []]});
+    let (s, _, b) = send(a.clone(), req("POST", "/api/linter/match", "application/json", &body.to_string())).await;
+    assert_eq!(s, StatusCode::OK);
+    let v: Value = serde_json::from_slice(&b).unwrap();
+    assert_eq!(v.as_array().unwrap().len(), 3);
+    assert!(v[0].as_array().unwrap().iter().any(|h| h["key"] == "cpp:S907"), "{}", v[0]);
+    assert_eq!(v[1][0]["key"], "cpp:S101");
+    assert!(v[2].as_array().unwrap().is_empty());
+    let (s, _, _) = send(a.clone(), req("POST", "/api/linter/match", "application/json", "{}")).await;
+    assert_eq!(s, StatusCode::BAD_REQUEST);
+
+    let sheet = |b: Vec<u8>, tag: &str| {
+        let path = std::env::temp_dir().join(format!("accord-table-{}-{tag}.xlsx", std::process::id()));
+        std::fs::write(&path, &b).unwrap();
+        let out = std::process::Command::new("unzip").arg("-p").arg(&path).arg("xl/sharedStrings.xml").output().expect("unzip available");
+        let _ = std::fs::remove_file(&path);
+        String::from_utf8(out.stdout).unwrap()
+    };
+    let table = json!({"columns": ["Domaine", "Exigence"], "rows": [
+        {"mine": "pas de goto", "sonar": "cpp:S907", "status": "validated", "confidence": "high", "note": "", "cells": ["Style", "pas de goto"]}]});
+    let (s, _, _) = send(a.clone(), req("PUT", "/api/linter/rows", "application/json", &table.to_string())).await;
+    assert_eq!(s, StatusCode::OK);
+    let t = sheet(send(a.clone(), req("GET", "/api/export/xlsx", "text/plain", "")).await.2, "a");
+    assert!(t.find(">Domaine<").unwrap() < t.find(">Exigence<").unwrap() && t.contains(">Active in profile<"), "{t}");
+    // pasted rules sent afterwards do not keep the columns of the table
+    let rows = json!([{"mine": "x", "sonar": null}]);
+    send(a.clone(), req("PUT", "/api/linter/rows", "application/json", &rows.to_string())).await;
+    let t = sheet(send(a, req("GET", "/api/export/xlsx", "text/plain", "")).await.2, "b");
+    assert!(!t.contains(">Domaine<") && t.contains(">My rule<"), "{t}");
+}
+
+#[tokio::test]
+async fn test_table_routes_accept_more_than_the_default_body_limit() {
+    let big = json!({"columns": ["A"], "rows": [{"mine": "x", "cells": ["y".repeat(3 * 1024 * 1024)]}]});
+    let (s, _, _) = send(app(), req("PUT", "/api/linter/rows", "application/json", &big.to_string())).await;
+    assert_eq!(s, StatusCode::OK);
+}

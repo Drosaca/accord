@@ -106,3 +106,36 @@
 .lt-pk-ex.is-bad .lt-pk-excap { color: var(--bad); background: var(--bad-bg); }
 .lt-pk-ex.is-ok .lt-pk-excap { color: var(--ok); background: var(--ok-bg); }
 .lt-pk-code { margin: 0; padding: 8px 10px; font-family: var(--mono); font-size: 12.5px; line-height: 1.45; overflow-x: auto; white-space: pre; tab-size: 4; }
+
+/* imported CSV: the user's columns, then the proposal pinned on the right */
+.content:has(#linter:not([hidden]) .lt-table) { max-width: none; }
+#linter .lt-pbar { gap: 8px; }
+#linter .lt-tinfo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; color: var(--muted); font-size: 13px; }
+#linter .lt-tinfo strong { color: var(--text); overflow-wrap: anywhere; }
+#linter .lt-table { padding: 0; overflow: auto; max-height: 78vh; }
+#linter .lt-table table { border-collapse: separate; border-spacing: 0; }
+#linter .lt-table th { position: sticky; top: 0; z-index: 2; background: var(--surface); padding: 10px 12px; vertical-align: top; }
+#linter .lt-table td { padding: 12px; }
+#linter .lt-cell { min-width: 90px; max-width: 380px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#linter .lt-table .lt-pcell { position: sticky; right: 0; z-index: 1; width: 360px; min-width: 360px; background: var(--surface); border-left: 1px solid var(--line); }
+#linter .lt-table th.lt-pcell { z-index: 3; font-weight: 600; color: var(--text); }
+#linter .lt-pcell .lt-title { font-size: 14px; }
+#linter .lt-pcell .lt-actions { margin-top: 10px; gap: 6px; }
+#linter .lt-pcell .lt-sm { padding: 4px 10px; font-size: 12.5px; white-space: nowrap; }
+#linter tr.lt-done .lt-pcell { box-shadow: inset 3px 0 0 var(--ok); }
+#linter td.lt-off { opacity: .4; }
+#linter th.lt-off .lt-name { text-decoration: line-through; color: var(--muted); }
+#linter th.lt-over { box-shadow: inset 0 0 0 2px var(--accent); }
+#linter .lt-thtop { display: flex; align-items: center; gap: 4px; }
+#linter .lt-grip { border: 0; background: transparent; color: var(--muted); font: inherit; line-height: 1; padding: 4px; border-radius: 6px; cursor: grab; }
+#linter .lt-grip:hover { background: var(--hover); }
+#linter .lt-name { flex: 1; min-width: 0; padding: 3px 6px; border-color: transparent; background: transparent; font-size: 13px; font-weight: 600; border-radius: 6px; }
+#linter .lt-name:hover { border-color: var(--line); }
+#linter .lt-name:focus { background: var(--bg); }
+#linter .lt-checks { display: flex; gap: 12px; padding: 4px 0 0 6px; }
+#linter .lt-check { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; cursor: pointer; font-size: 12px; }
+#linter .lt-check input { margin: 0; accent-color: var(--accent); }
+@media (max-width: 760px) {
+  #linter .lt-table .lt-pcell { position: static; width: 300px; min-width: 300px; }
+  #linter .lt-table th.lt-pcell { position: sticky; right: auto; }
+}

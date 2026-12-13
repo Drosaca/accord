@@ -126,20 +126,29 @@ fn subtitle() -> Format {
 /// Rows of the table start below a title block.
 const HEAD_ROW: u32 = 3;
 
-pub fn linter_table(rows: &[LinterRow], profile: Option<&SonarProfile>, kb: &Kb) -> Vec<u8> {
+/// Excel width of an imported column, from its longest line (header included).
+fn fit_width(header: &str, cells: &[Vec<String>], c: usize) -> f64 {
+    let longest = cells.iter().filter_map(|r| r.get(c)).flat_map(|t| t.lines()).map(|l| l.chars().count()).max().unwrap_or(0);
+    ((longest.max(header.chars().count()) + 2) as f64).clamp(9.0, 44.0)
+}
+
+/// With `table`, its columns come first and replace "No." and "My rule"; the Sonar columns follow.
+pub fn linter_table(rows: &[LinterRow], table: Option<&LinterTable>, profile: Option<&SonarProfile>, kb: &Kb) -> Vec<u8> {
     let mut wb = Workbook::new();
 
     // (header, width)
-    let mut cols: Vec<(&str, f64)> = vec![
-        ("No.", 5.0),
-        ("My rule", 42.0),
+    let mut cols: Vec<(&str, f64)> = match table {
+        Some(t) => t.columns.iter().enumerate().map(|(c, h)| (h.as_str(), fit_width(h, &t.cells, c))).collect(),
+        None => vec![("No.", 5.0), ("My rule", 42.0)],
+    };
+    cols.extend([
         ("Sonar rule", 15.0),
         ("Title", 44.0),
         ("Type", 13.0),
         ("Severity", 11.0),
         ("Status", 16.0),
         ("Confidence", 11.0),
-    ];
+    ]);
     if profile.is_some() {
         cols.push(("Active in profile", 12.0));
     }
@@ -238,9 +247,17 @@ pub fn linter_table(rows: &[LinterRow], profile: Option<&SonarProfile>, kb: &Kb)
                 _ => None,
             };
             let (sbg, sfg) = status_tone(&r.status);
-            let mut cells: Vec<(String, Format)> = vec![
-                ((i + 1).to_string(), band(cell().set_font_color(MUTED).set_align(FormatAlign::Center))),
-                (r.mine.clone(), plain().set_bold()),
+            let mut cells: Vec<(String, Format)> = match table {
+                Some(t) => {
+                    let own = t.cells.get(i);
+                    (0..t.columns.len()).map(|c| (own.and_then(|o| o.get(c)).cloned().unwrap_or_default(), plain())).collect()
+                }
+                None => vec![
+                    ((i + 1).to_string(), band(cell().set_font_color(MUTED).set_align(FormatAlign::Center))),
+                    (r.mine.clone(), plain().set_bold()),
+                ],
+            };
+            cells.extend([
                 (r.sonar.clone().unwrap_or_else(|| "—".into()), mono()),
                 (ui.map(|u| u.name.clone()).unwrap_or_default(), plain()),
                 (ui.map(|u| type_label(&u.kind).to_string()).unwrap_or_default(), plain()),
@@ -253,7 +270,7 @@ pub fn linter_table(rows: &[LinterRow], profile: Option<&SonarProfile>, kb: &Kb)
                     if r.confidence.is_empty() && r.sonar.is_some() { "manual".into() } else { r.confidence.clone() },
                     center().set_font_color(confidence_colour(&r.confidence)),
                 ),
-            ];
+            ]);
             if let Some(a) = active {
                 let f = center().set_font_color(if a == "yes" { Color::RGB(0x1D7A36) } else { MUTED });
                 cells.push((a.into(), f));

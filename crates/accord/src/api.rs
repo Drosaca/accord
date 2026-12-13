@@ -2,9 +2,9 @@
 #![allow(dead_code)]
 
 use accord_core::config::{SonarMeta, TidyMeta};
-use accord_core::{analysis, config, derive, search, xlsx, Decision, Kb, LinterRow, Origin, SonarProfile, TidyConfig};
+use accord_core::{analysis, config, derive, search, xlsx, Decision, Kb, LinterRow, LinterTable, Origin, SonarProfile, TidyConfig};
 use axum::body::Bytes;
-use axum::extract::{Query, State};
+use axum::extract::{DefaultBodyLimit, Query, State};
 use axum::http::{header, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post, put};
@@ -22,6 +22,8 @@ struct Data {
     tidy: Option<(TidyConfig, TidyMeta)>,
     decisions: Vec<Decision>,
     rows: Vec<LinterRow>,
+    /// Columns of the imported CSV, when the rows come from one.
+    table: Option<LinterTable>,
 }
 
 struct Shared {
@@ -83,6 +85,9 @@ fn parse_json<T: serde::de::DeserializeOwned>(body: &Bytes) -> Res<T> {
     serde_json::from_slice(body).map_err(|e| bad(format!("Invalid JSON: {e}")))
 }
 
+/// Body limit of the routes that receive a whole imported table.
+const TABLE_LIMIT: usize = 64 * 1024 * 1024;
+
 pub fn router(state: AppState) -> Router {
     Router::new()
         .route("/api/state", get(get_state))
@@ -93,8 +98,9 @@ pub fn router(state: AppState) -> Router {
         .route("/api/decision", post(post_decision))
         .route("/api/linter/split", post(linter_split))
         .route("/api/linter/search", get(linter_search))
+        .route("/api/linter/match", post(linter_match).layer(DefaultBodyLimit::max(TABLE_LIMIT)))
         .route("/api/sonar/rules", get(sonar_rules))
-        .route("/api/linter/rows", put(linter_rows))
+        .route("/api/linter/rows", put(linter_rows).layer(DefaultBodyLimit::max(TABLE_LIMIT)))
         .route("/api/export/clang-tidy", get(export_tidy))
         .route("/api/export/sonar", get(export_sonar))
         .route("/api/export/xlsx", get(export_xlsx))
@@ -263,22 +269,39 @@ async fn linter_search(State(st): State<AppState>, Query(q): Query<HashMap<Strin
     let kb = &st.0.kb;
     let index = st.0.index.get_or_init(|| search::Index::build(kb));
     let limit = q.get("limit").and_then(|l| l.parse::<usize>().ok()).unwrap_or(8).clamp(1, 100);
-    let out: Vec<Value> = index
-        .query(query, limit)
-        .into_iter()
-        .map(|h| {
-            json!({
-                "key": h.key,
-                "title_fr": h.title_fr,
-                "name": h.name,
-                "score": h.score,
-                "confidence": h.confidence,
-                "matched_terms": h.matched_terms,
-                "deprecated": h.deprecated,
-            })
-        })
-        .collect();
-    Json(Value::Array(out))
+    Json(index.query(query, limit).into_iter().map(hit_json).collect())
+}
+
+fn hit_json(h: accord_core::Hit) -> Value {
+    json!({
+        "key": h.key,
+        "title_fr": h.title_fr,
+        "name": h.name,
+        "score": h.score,
+        "confidence": h.confidence,
+        "matched_terms": h.matched_terms,
+        "deprecated": h.deprecated,
+    })
+}
+
+#[derive(Deserialize)]
+struct MatchIn {
+    /// One entry per rule: its cells, only the columns to search with.
+    rows: Vec<Vec<String>>,
+    #[serde(default)]
+    limit: Option<usize>,
+}
+
+/// Best Sonar rules for every row of an imported table, in row order.
+async fn linter_match(State(st): State<AppState>, body: Bytes) -> Res<Json<Vec<Vec<Value>>>> {
+    let m: MatchIn = parse_json(&body)?;
+    let limit = m.limit.unwrap_or(5).clamp(1, 100);
+    let hits = tokio::task::spawn_blocking(move || {
+        st.0.index.get_or_init(|| search::Index::build(&st.0.kb)).query_rows(&m.rows, limit)
+    })
+    .await
+    .map_err(|e| ApiError(StatusCode::INTERNAL_SERVER_ERROR, format!("Search failed: {e}")))?;
+    Ok(Json(hits.into_iter().map(|r| r.into_iter().map(hit_json).collect()).collect()))
 }
 
 /// Whole Sonar C++ catalogue (not only the loaded profile), for the rule picker.
@@ -322,16 +345,37 @@ struct RowIn {
     confidence: String,
     #[serde(default)]
     note: String,
+    #[serde(default)]
+    cells: Vec<String>,
 }
 
+/// Either the rows alone (pasted rules) or the rows of an imported table with its kept columns.
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum RowsIn {
+    Rows(Vec<RowIn>),
+    Table { columns: Vec<String>, rows: Vec<RowIn> },
+}
+
+/// Excel has 16384 columns; far fewer make a usable sheet.
+const MAX_COLUMNS: usize = 1000;
+
 async fn linter_rows(State(st): State<AppState>, body: Bytes) -> Res<Json<Value>> {
-    let rows: Vec<RowIn> = parse_json(&body)?;
+    let (columns, mut rows) = match parse_json(&body)? {
+        RowsIn::Rows(rows) => (None, rows),
+        RowsIn::Table { columns, .. } if columns.len() > MAX_COLUMNS => return Err(bad(format!("Too many columns (maximum {MAX_COLUMNS})."))),
+        RowsIn::Table { columns, rows } => (Some(columns), rows),
+    };
+    let table = columns.map(|columns| LinterTable { columns, cells: rows.iter_mut().map(|r| std::mem::take(&mut r.cells)).collect() });
     let rows: Vec<LinterRow> = rows
         .into_iter()
         .map(|r| LinterRow { mine: r.mine, sonar: r.sonar, status: r.status, confidence: r.confidence, note: r.note })
         .collect();
     let n = rows.len();
-    st.data().rows = rows;
+    let mut g = st.data();
+    g.rows = rows;
+    g.table = table;
+    drop(g);
     Ok(Json(json!({"ok": true, "rows": n})))
 }
 
@@ -358,9 +402,12 @@ async fn export_sonar(State(st): State<AppState>) -> Response {
 }
 
 async fn export_xlsx(State(st): State<AppState>) -> Response {
-    let rows = st.data().rows.clone();
+    let (rows, table) = {
+        let g = st.data();
+        (g.rows.clone(), g.table.clone())
+    };
     // the live profile (loaded, default Sonar way core, or derived), so "active" is always answered
     let profile = st.workspace().sonar;
-    let bytes = xlsx::linter_table(&rows, Some(&profile), &st.0.kb);
+    let bytes = xlsx::linter_table(&rows, table.as_ref(), Some(&profile), &st.0.kb);
     attachment("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "linter-rules.xlsx", bytes)
 }

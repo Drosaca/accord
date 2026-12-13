@@ -101,3 +101,11 @@ pub struct LinterRow {
     pub confidence: String,
     pub note: String,
 }
+
+/// Columns of an imported table to put in the Excel export, already renamed, filtered and ordered.
+/// `cells` follows the linter rows; a short or missing row is completed with empty cells.
+#[derive(Debug, Clone, Default)]
+pub struct LinterTable {
+    pub columns: Vec<String>,
+    pub cells: Vec<Vec<String>>,
+}
