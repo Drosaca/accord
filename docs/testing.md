@@ -23,6 +23,7 @@ scripts/check.sh
 ```sh
 node crates/accord/ui/tests/analyse.test.js   # pure renderers + refresh() under a fake DOM
 node crates/accord/ui/linter.js --selftest    # My linter reducer, rows, filters, examples
+node crates/accord/ui/tests/csv.test.js       # CSV reading, column layout, Excel and CSV exports, sessions
 node crates/accord/ui/tests/static.test.js    # no network assets, required ids and classes, English only
 ```
 

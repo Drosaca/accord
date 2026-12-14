@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- My linter: import a CSV of in-house rules, whatever its columns. Delimiter and encoding are
+  detected. Columns can be reordered, renamed, left out of the search or of the Excel export.
+- The Excel export of an imported CSV holds the kept columns, in the shown order, then the Sonar columns.
+- Export CSV: the imported file with the choices appended (`Accord: …` columns).
+- "Find matches" asks before replacing a list that already has decisions.
+
 ## 0.1.0 (2026-12-10)
 
 First standalone release, extracted from the rulemap repository.

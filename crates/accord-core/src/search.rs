@@ -313,6 +313,31 @@ const EXPLAINED_IDF_CAP: f64 = 3.0;
 /// Scores closer than this to the best remaining one count as a tie.
 const TIE_EPS: f64 = 0.02;
 
+/// Table rows: hits looked at per column before the columns are combined.
+const ROW_DEPTH: usize = 60;
+/// Table rows: total idf of a cell that can be trusted alone (two or three specific words).
+const FULL_TRUST_MASS: f64 = 10.0;
+const MIN_TRUST: f64 = 0.3;
+/// Weight of a column whose value never changes: small, not zero, so a row always has a query.
+const MIN_VARIETY: f64 = 0.02;
+
+/// An identifier, date or number: one word with a digit ("R-012", "2024-03-12").
+fn is_code(cell: &str) -> bool {
+    let c = cell.trim();
+    !c.contains(char::is_whitespace) && c.chars().any(|x| x.is_ascii_digit())
+}
+
+/// How much the values of a column vary: 1 when every row differs. Squared, so that a category
+/// column is already light in a table of a few rows.
+fn column_variety(rows: &[Vec<String>], c: usize) -> f64 {
+    let values: Vec<String> = rows.iter().filter_map(|r| r.get(c)).map(|t| normalize(t.trim())).filter(|t| !t.is_empty()).collect();
+    if values.len() < 2 {
+        return 1.0;
+    }
+    let distinct = values.iter().collect::<HashSet<_>>().len();
+    ((distinct - 1) as f64 / (values.len() - 1) as f64).powi(2).max(MIN_VARIETY)
+}
+
 struct Doc {
     key: String,
     title_fr: String,
@@ -451,15 +476,98 @@ impl Index {
     /// Like `query`; ties (within `TIE_EPS`) are ordered by title share, then by membership in
     /// `active` (default profile when `None`), then by key family (cpp:S, cpp:M23_, others), then key.
     pub fn query_in(&self, text: &str, k: usize, active: Option<&BTreeSet<String>>) -> Vec<Hit> {
+        self.query_parts(&[(text, 1.0)], k, active)
+    }
+
+    /// One query per table row, every cell taken into account. Concatenating the cells would sink
+    /// the score (it is the share of the query a rule explains), so:
+    /// - cells that are identifiers, dates or numbers are ignored (unless the row has nothing else);
+    /// - a column counts as much as its values vary: a category, severity or owner repeated on many
+    ///   rows says little about any of them;
+    /// - a rule keeps the better of the whole-row score and its score on a single column, so a long
+    ///   rationale does not hide a title that matches.
+    pub fn query_rows(&self, rows: &[Vec<String>], k: usize) -> Vec<Vec<Hit>> {
+        let width = rows.iter().map(Vec::len).max().unwrap_or(0);
+        let variety: Vec<f64> = (0..width).map(|c| column_variety(rows, c)).collect();
+        let threads = std::thread::available_parallelism().map_or(1, |n| n.get());
+        let chunk = rows.len().div_ceil(threads).max(1);
+        std::thread::scope(|s| {
+            let jobs: Vec<_> = rows
+                .chunks(chunk)
+                .map(|c| s.spawn(|| c.iter().map(|r| self.query_row(r, &variety, k)).collect::<Vec<_>>()))
+                .collect();
+            jobs.into_iter().flat_map(|j| j.join().expect("search thread")).collect()
+        })
+    }
+
+    fn query_row(&self, row: &[String], variety: &[f64], k: usize) -> Vec<Hit> {
+        let filled = || row.iter().zip(variety).filter(|(t, _)| !t.trim().is_empty()).map(|(t, v)| (t.as_str(), *v));
+        let mut parts: Vec<(&str, f64)> = filled().filter(|(t, _)| !is_code(t)).collect();
+        if parts.is_empty() {
+            parts = filled().collect();
+        }
+        if parts.len() < 2 {
+            return self.query_parts(&parts, k, None);
+        }
+        let depth = k.max(ROW_DEPTH);
+        // (sort key, place in its list, hit): near ties must keep the order `query_parts` gave them,
+        // so a hit sorts by the best score found from its place on, then by that place
+        let ranked = |hits: Vec<Hit>| {
+            let mut top = 0.0f64;
+            let mut v: Vec<(f64, usize, Hit)> = Vec::with_capacity(hits.len());
+            for (at, h) in hits.into_iter().enumerate().rev() {
+                top = top.max(h.score);
+                v.push((top, at, h));
+            }
+            v
+        };
+        let (current, deprecated): (Vec<Hit>, Vec<Hit>) = self.query_parts(&parts, depth, None).into_iter().partition(|h| !h.deprecated);
+        let mut out = ranked(current);
+        out.extend(ranked(deprecated));
+        for (t, variety) in &parts {
+            let mass: f64 = tokens(t).iter().filter(|t| !t.part).map(|t| self.idf(&t.stem)).sum();
+            // a one-word column matches too easily to be trusted alone
+            let trust = variety * (mass / FULL_TRUST_MASS).min(1.0);
+            if trust < MIN_TRUST {
+                continue;
+            }
+            let mut hits = self.query_parts(&[(t, 1.0)], depth, None);
+            for h in &mut hits {
+                h.score *= trust;
+                if trust < 0.9 {
+                    h.confidence = confidence(h.score, h.deprecated, h.confidence == "forte").to_string();
+                }
+            }
+            let (current, deprecated): (Vec<Hit>, Vec<Hit>) = hits.into_iter().partition(|h| !h.deprecated);
+            for new in ranked(current).into_iter().chain(ranked(deprecated)) {
+                match out.iter_mut().find(|o| o.2.key == new.2.key) {
+                    Some(o) if (new.0, std::cmp::Reverse(new.1)) > (o.0, std::cmp::Reverse(o.1)) => *o = new,
+                    Some(_) => {}
+                    None => out.push(new),
+                }
+            }
+        }
+        out.sort_by(|a, b| a.2.deprecated.cmp(&b.2.deprecated).then(b.0.total_cmp(&a.0)).then(a.1.cmp(&b.1)).then(a.2.key.cmp(&b.2.key)));
+        out.truncate(k);
+        out.into_iter().map(|o| o.2).collect()
+    }
+
+    /// Query made of several texts; the weight of a text scales what its words count for.
+    fn query_parts(&self, texts: &[(&str, f64)], k: usize, active: Option<&BTreeSet<String>>) -> Vec<Hit> {
         let active = active.unwrap_or(&self.default_active);
-        let toks = tokens(text);
+        let mut toks: Vec<Tok> = Vec::new();
+        let mut scale: Vec<f64> = Vec::new();
+        for (t, w) in texts {
+            toks.extend(tokens(t));
+            scale.resize(toks.len(), *w);
+        }
         if toks.iter().all(|t| t.part) {
             return Vec::new();
         }
         let syn = self.syn_hits(&toks);
         // query word weights: wholes 1, parts 0.5; unknown words explained by a synonym are
         // capped; parts of an explained compound are dropped (the compound is the unit).
-        let mut weight: Vec<f64> = toks.iter().map(|t| if t.part { PART_WEIGHT } else { 1.0 }).collect();
+        let mut weight: Vec<f64> = toks.iter().zip(&scale).map(|(t, s)| if t.part { PART_WEIGHT * s } else { *s }).collect();
         let mut idf: Vec<f64> = toks.iter().map(|t| self.idf(&t.stem)).collect();
         let mut parent = vec![usize::MAX; toks.len()];
         let mut last_whole = usize::MAX;
@@ -489,7 +597,7 @@ impl Index {
         let qbig: Vec<(String, String, f64)> = whole_idx
             .windows(2)
             .map(|w| {
-                let wt = BIGRAM_WEIGHT * 0.5 * (idf[w[0]] + idf[w[1]]);
+                let wt = BIGRAM_WEIGHT * 0.5 * (idf[w[0]] + idf[w[1]]) * scale[w[0]].min(scale[w[1]]);
                 (toks[w[0]].stem.clone(), toks[w[1]].stem.clone(), wt)
             })
             .collect();

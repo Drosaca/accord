@@ -144,3 +144,59 @@ fn test_ties_prefer_plain_sonar_rule() {
     let empty = std::collections::BTreeSet::new();
     assert!(!idx.query_in("pas de goto", 8, Some(&empty)).is_empty());
 }
+
+/// Imported tables: searching with every column must stay close to searching with the rule text alone.
+#[test]
+fn test_rows_with_every_column_stay_close_to_the_text_alone() {
+    const CAT: [&str; 5] = ["Naming", "Memory", "Style", "Sécurité", "Performance"];
+    const SEV: [&str; 4] = ["High", "Medium", "Low", "Bloquant"];
+    const WHO: [&str; 3] = ["Alice Martin", "Bob Durand", "Équipe architecture"];
+    const A: [&str; 5] = ["Uncontrolled changes here", "Audits showed this pattern", "La relecture du module", "Our client reported that it", "Une erreur en production"];
+    const B: [&str; 5] = ["increases maintenance cost", "rend le code difficile à comprendre", "caused a crash on the embedded target", "is hard to test", "complique le portage vers une autre plateforme"];
+    let mut cases: Vec<(String, Vec<String>)> = Vec::new();
+    for f in ["search_eval", "search_holdout"] {
+        let p = format!("{}/../../knowledge/i18n/{f}.json", env!("CARGO_MANIFEST_DIR"));
+        let v: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(p).unwrap()).unwrap();
+        for c in v.as_array().unwrap() {
+            let expected = c["expected"].as_array().unwrap().iter().map(|x| x.as_str().unwrap().to_string()).collect();
+            cases.push((c["text"].as_str().unwrap().to_string(), expected));
+        }
+    }
+    let noisy: Vec<Vec<String>> = cases
+        .iter()
+        .enumerate()
+        .map(|(i, (t, _))| {
+            let why = format!("{} {}.", A[i % 5], B[i / 5 % 5]);
+            [&format!("CPP-{:03}", i + 1), t.as_str(), CAT[i % 5], SEV[i % 4], WHO[i % 3], "2024-03-12", &why].map(String::from).to_vec()
+        })
+        .collect();
+    let alone: Vec<Vec<String>> = cases.iter().map(|c| vec![c.0.clone()]).collect();
+    let idx = accord_core::search::Index::build(&accord_core::Kb::embedded());
+    // (expected rule first, among the first three, confidence "forte")
+    let score = |rows: &[Vec<String>]| {
+        let mut r = (0i32, 0i32, 0i32);
+        for (hits, (_, expected)) in idx.query_rows(rows, 3).iter().zip(&cases).filter(|(_, c)| !c.1.is_empty()) {
+            r.0 += hits.first().is_some_and(|h| expected.contains(&h.key)) as i32;
+            r.1 += hits.iter().any(|h| expected.contains(&h.key)) as i32;
+            r.2 += hits.first().is_some_and(|h| h.confidence == "forte") as i32;
+        }
+        r
+    };
+    let (text, all) = (score(&alone), score(&noisy));
+    println!("text alone {text:?}, every column {all:?}");
+    assert!(all.0 >= text.0 - 4 && all.1 >= text.1 - 2 && all.2 >= text.2 - 8, "text {text:?} all {all:?}");
+}
+
+#[test]
+fn test_rows_edge_cases() {
+    let idx = accord_core::search::Index::build(&accord_core::Kb::embedded());
+    let rows = |r: &[&[&str]]| r.iter().map(|r| r.iter().map(|c| c.to_string()).collect::<Vec<_>>()).collect::<Vec<_>>();
+    assert!(idx.query_rows(&[], 3).is_empty());
+    assert_eq!(idx.query_rows(&rows(&[&[], &["", " "]]), 3).iter().map(Vec::len).sum::<usize>(), 0);
+    // identical rows still get their proposals
+    let same = idx.query_rows(&rows(&[&["no goto", "Style"], &["no goto", "Style"], &["no goto"]]), 8);
+    assert!(same.iter().all(|h| h.iter().any(|h| h.key == "cpp:S907")));
+    // rules that tie keep the order of the plain search (cpp:S907 before its MISRA twin)
+    let tie = idx.query_rows(&rows(&[&["Ne pas utiliser goto", "Rend le flot difficile à suivre ; vu en audit"]]), 3);
+    assert_eq!(tie[0][0].key, "cpp:S907");
+}

@@ -2,6 +2,7 @@
 (function (root) {
   'use strict';
   var KEY = 'accord.linter';
+  var Csv = root.AccordCsv || (typeof require !== 'undefined' ? require('./csv.js') : null);
   var LABEL = { valid: 'validated', prop: 'proposed', none: 'no equivalent' };
   // the search returns French confidence keys (forte/moyenne/faible); they stay the internal values
   var CONF = { forte: 'high', moyenne: 'medium', faible: 'low' };
@@ -13,6 +14,12 @@
     return { mine: text, hits: [], pick: null, state: 'prop', query: '' };
   }
 
+  function tableCards(t) {
+    var main = Csv.mainCol(t);
+    return Csv.rows(t).map(function (r) { return card(r[main].trim() || r.filter(function (x) { return x.trim(); })[0]); });
+  }
+
+  // State: { raw, cards, table? }. `table` is the imported CSV; cards[i] is then its i-th data row.
   // Pure reducer: (state, action) -> new state.
   function reduce(s, a) {
     s = s || empty();
@@ -26,16 +33,34 @@
         c.hits = a.hits || [];
         if (c.state !== 'valid') { c.pick = c.hits.length ? c.hits[0].key : null; c.state = c.hits.length ? 'prop' : 'none'; }
         break;
+      case 'matches': // proposals for every row of the table; what the user decided stays
+        cards = cards.map(function (x, k) {
+          var hits = a.hits[k] || [];
+          if (x.state === 'valid') {
+            var kept = picked(x);
+            return Object.assign({}, x, { hits: kept && !hits.some(function (h) { return h.key === kept.key; }) ? [kept].concat(hits) : hits });
+          }
+          if (x.refused) return Object.assign({}, x, { hits: hits });
+          return Object.assign({}, x, { hits: hits, pick: hits.length ? hits[0].key : null, state: hits.length ? 'prop' : 'none' });
+        });
+        return { raw: s.raw, cards: cards, table: s.table };
+      case 'table': return { raw: s.raw, cards: tableCards(a.table), table: a.table };
+      case 'cols': return { raw: s.raw, cards: s.cards, table: a.table };
+      case 'header': { // the first line of the file becomes, or stops being, a rule
+        if (!s.table || s.table.header === a.on || s.table.records.length < 2) return s;
+        var t = Csv.setHeader(s.table, a.on);
+        return { raw: s.raw, cards: a.on ? cards.slice(1) : tableCards(t).slice(0, 1).concat(cards), table: t };
+      }
       case 'validate':
         if (c.pick) c.state = 'valid'; else c.state = 'none';
         break;
       case 'choose': {
         var h = a.hit;
         if (!c.hits.some(function (x) { return x.key === h.key; })) c.hits = [h].concat(c.hits);
-        c.pick = h.key; c.state = 'valid';
+        c.pick = h.key; c.state = 'valid'; c.refused = false;
         break;
       }
-      case 'none': c.pick = null; c.state = 'none'; break;
+      case 'none': c.pick = null; c.state = 'none'; c.refused = true; break;
       case 'note': c.note = a.note; break;
       case 'query': c.query = a.q; break;
       case 'reset': return empty();
@@ -43,7 +68,9 @@
       default: return s;
     }
     cards[a.i] = c;
-    return { raw: s.raw, cards: cards };
+    var next = { raw: s.raw, cards: cards };
+    if (s.table) next.table = s.table;
+    return next;
   }
 
   function picked(c) {
@@ -65,6 +92,25 @@
     });
   }
 
+  // Body of PUT /api/linter/rows: the rows, with the kept columns when they come from a CSV.
+  function buildPayload(s) {
+    var rows = buildRows(s);
+    if (!s.table) return rows;
+    var k = Csv.kept(s.table);
+    return { columns: k.columns, rows: rows.map(function (r, i) { return Object.assign(r, { cells: k.cells[i] }); }) };
+  }
+
+  // The imported CSV with the choices appended.
+  function buildCsv(s) {
+    return Csv.enriched(s.table, buildRows(s).map(function (r, i) {
+      var h = r.sonar ? picked(s.cards[i]) : null;
+      return [r.sonar || '', h ? h.name || h.title_fr || '' : '', r.status, h ? r.confidence || 'manual' : ''];
+    }));
+  }
+
+  // Choices that importing or pasting again would lose.
+  function decided(s) { return s.cards.filter(function (c) { return c.state === 'valid' || c.refused; }).length; }
+
   function warnings(s) {
     var rows = buildRows(s), w = [];
     var n = rows.filter(function (r) { return r.sonar === null; }).length;
@@ -78,15 +124,21 @@
     return w;
   }
 
-  function serialise(s) { return JSON.stringify({ version: 1, raw: s.raw, cards: s.cards }); }
+  function serialise(s) { return JSON.stringify({ version: 1, raw: s.raw, cards: s.cards, table: s.table }); }
 
   function parse(text) {
     var o = JSON.parse(text);
     if (!o || !Array.isArray(o.cards)) throw new Error('invalid session');
-    return { raw: String(o.raw || ''), cards: o.cards.map(function (c) {
-      return { mine: String(c.mine || ''), hits: Array.isArray(c.hits) ? c.hits : [], pick: c.pick || null,
+    var t = Csv.restore(o.table);
+    if (o.table && (!t || Csv.rows(t).length !== o.cards.length)) throw new Error('invalid session');
+    var s = { raw: String(o.raw || ''), cards: o.cards.map(function (c) {
+      var k = { mine: String(c.mine || ''), hits: Array.isArray(c.hits) ? c.hits : [], pick: c.pick || null,
         state: ['valid', 'prop', 'none'].indexOf(c.state) >= 0 ? c.state : 'prop', query: c.query || '', note: c.note || '' };
+      if (c.refused) k.refused = true;
+      return k;
     }) };
+    if (t) s.table = t;
+    return s;
   }
 
   function save(s, store) { store.setItem(KEY, serialise(s)); }
@@ -139,18 +191,41 @@
 
   var api = { reduce: reduce, buildRows: buildRows, warnings: warnings, serialise: serialise,
     parse: parse, save: save, restore: restore, empty: empty, KEY: KEY,
-    joinHits: joinHits, filterRules: filterRules, sortByKey: sortByKey, toHit: toHit, examples: examples };
+    joinHits: joinHits, filterRules: filterRules, sortByKey: sortByKey, toHit: toHit, examples: examples,
+    buildPayload: buildPayload, buildCsv: buildCsv, decided: decided };
 
   // ---- DOM (browser only) ----
+  var live = null; // current state of the mounted panel
   function mount(host) {
-    var doc = root.document, state = restore(root.localStorage), timers = {};
+    var doc = root.document, state = restore(root.localStorage), full = false;
+    live = function () { return state; };
     function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
     function btn(cls, text, fn) { var b = el('button', 'btn ' + cls, text); b.type = 'button'; if (fn) b.onclick = fn; return b; }
     function notify(msg, kind) {
       if (typeof root.accordToast === 'function') root.accordToast(msg, kind); else if (kind === 'bad' && root.alert) root.alert(msg);
     }
     function fail(e) { notify(e && e.message ? e.message : String(e), 'bad'); }
-    function dispatch(a) { state = reduce(state, a); save(state, root.localStorage); render(); }
+    function persist() {
+      try { save(state, root.localStorage); full = false; } catch (e) {
+        // an older saved state must not come back on reload as if it were this one
+        root.localStorage.removeItem(KEY);
+        if (!full) notify('Too large to be kept by the browser: use Export session before closing.', 'bad');
+        full = true;
+      }
+    }
+    function dispatch(a) {
+      state = reduce(state, a); persist();
+      if (state.table && a.i != null && rowEls[a.i]) renderRow(a.i); else render();
+    }
+    function mayReplace() {
+      var n = decided(state);
+      return !n || root.confirm('This replaces the current list and its ' + n + ' decision(s). Continue?');
+    }
+    function download(name, type, text) {
+      var a = doc.createElement('a'), url = URL.createObjectURL(new root.Blob([text], { type: type }));
+      a.href = url; a.download = name; a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+    }
     function jfetch(url, opt) {
       return root.fetch(url, opt).then(function (r) { return r.json().then(function (j) {
         if (!r.ok) throw new Error(j && j.erreur || r.statusText); return j; }); });
@@ -164,15 +239,10 @@
     }
     function title(h) { return (h.name || h.title_fr || h.key); }
 
-    function renderCard(c, i) {
-      var d = el('div', 'card lt-card' + (c.state === 'valid' ? ' lt-done' : ''));
-      var cols = el('div', 'lt-cols'), left = el('div', 'lt-col'), right = el('div', 'lt-col');
-      left.appendChild(el('div', 'lt-label', 'My rule'));
-      left.appendChild(el('div', 'lt-mine', c.mine));
-      right.appendChild(el('div', 'lt-label', 'Proposal'));
-      var h = picked(c);
+    // Proposal of a rule: title, key, chips, matched terms.
+    function proposal(c) {
+      var h = picked(c), p = el('div', 'lt-prop');
       if (h && c.state !== 'none') {
-        var p = el('div', 'lt-prop');
         p.appendChild(el('div', 'lt-title', title(h)));
         p.appendChild(el('div', 'lt-key', h.key));
         var chips = el('div', 'lt-chips');
@@ -181,26 +251,155 @@
         if (h.deprecated) chips.appendChild(el('span', 'chip chip-warn', 'deprecated'));
         p.appendChild(chips);
         if (h.matched_terms && h.matched_terms.length) p.appendChild(el('div', 'lt-terms', 'Matched terms: ' + h.matched_terms.join(', ')));
-        right.appendChild(p);
+      } else if (matching && c.state !== 'none') {
+        p.appendChild(el('div', 'lt-none', 'Searching…'));
       } else {
-        var np = el('div', 'lt-prop');
-        np.appendChild(el('div', 'lt-none', c.state === 'none' ? 'No equivalent kept.' : 'No proposal.'));
-        if (c.state === 'none') { var cs = el('div', 'lt-chips'); cs.appendChild(el('span', 'chip chip-bad', LABEL.none)); np.appendChild(cs); }
-        right.appendChild(np);
+        p.appendChild(el('div', 'lt-none', c.state === 'none' ? 'No equivalent kept.' : 'No proposal.'));
+        if (c.state === 'none') { var cs = el('div', 'lt-chips'); cs.appendChild(el('span', 'chip chip-bad', LABEL.none)); p.appendChild(cs); }
       }
-      cols.appendChild(left); cols.appendChild(right); d.appendChild(cols);
+      return p;
+    }
+    function actions(c, i) {
       var act = el('div', 'lt-actions');
-      var ok = btn('btn-tinted lt-sm', 'Validate', function () { dispatch({ type: 'validate', i: i }); }); ok.disabled = !h;
-      var other = btn('lt-sm', 'Choose another');
-      var no = btn('lt-sm', 'No equivalent', function () { dispatch({ type: 'none', i: i }); });
-      act.appendChild(ok); act.appendChild(other); act.appendChild(no);
-      d.appendChild(act);
-      other.onclick = function () { openPicker(c, i); };
+      var ok = btn('btn-tinted lt-sm', 'Validate', function () { dispatch({ type: 'validate', i: i }); }); ok.disabled = !picked(c);
+      act.appendChild(ok);
+      act.appendChild(btn('lt-sm', 'Choose another', function () { openPicker(state.cards[i], i); }));
+      act.appendChild(btn('lt-sm', 'No equivalent', function () { dispatch({ type: 'none', i: i }); }));
+      return act;
+    }
+
+    function renderCard(c, i) {
+      var d = el('div', 'card lt-card' + (c.state === 'valid' ? ' lt-done' : ''));
+      var cols = el('div', 'lt-cols'), left = el('div', 'lt-col'), right = el('div', 'lt-col');
+      left.appendChild(el('div', 'lt-label', 'My rule'));
+      left.appendChild(el('div', 'lt-mine', c.mine));
+      right.appendChild(el('div', 'lt-label', 'Proposal'));
+      right.appendChild(proposal(c));
+      cols.appendChild(left); cols.appendChild(right); d.appendChild(cols);
+      d.appendChild(actions(c, i));
       d.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON' && h) { dispatch({ type: 'validate', i: i }); }
+        if (e.key === 'Enter' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON' && picked(c)) { dispatch({ type: 'validate', i: i }); }
       });
       d.tabIndex = 0;
       return d;
+    }
+
+    // ---- Imported CSV: one table row per rule, the user's columns then the proposal ----
+    var rowEls = [], wrap = null, matching = false, matchSeq = 0, matchTimer = null, dragFrom = -1;
+
+    function tableRow(i) {
+      var c = state.cards[i], cells = Csv.rows(state.table)[i];
+      var tr = el('tr', c.state === 'valid' ? 'lt-done' : '');
+      state.table.cols.forEach(function (col) { tr.appendChild(el('td', 'lt-cell' + (col.keep ? '' : ' lt-off'), cells[col.src])); });
+      var td = el('td', 'lt-pcell'); td.appendChild(proposal(c)); td.appendChild(actions(c, i));
+      tr.appendChild(td);
+      return tr;
+    }
+    // One decision repaints one row: scroll position and focus survive.
+    function renderRow(i) {
+      var old = rowEls[i], at = Array.prototype.indexOf.call(old.querySelectorAll('button'), doc.activeElement);
+      var tr = tableRow(i);
+      old.parentNode.replaceChild(tr, old); rowEls[i] = tr;
+      if (at >= 0) tr.querySelectorAll('button')[at].focus();
+      renderWarnings();
+    }
+    function setTable(t) { dispatch({ type: 'cols', table: t }); }
+    function rematch(wait) {
+      clearTimeout(matchTimer);
+      var my = ++matchSeq;
+      var none = !state.table.cols.some(function (c) { return c.search; });
+      if (none) { matching = false; render(); notify('Tick “Search” on at least one column.', 'bad'); return; }
+      matching = true;
+      matchTimer = setTimeout(function () {
+        jfetch('/api/linter/match', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ rows: Csv.searchRows(state.table), limit: 5 }) })
+          .then(function (hits) { if (my !== matchSeq) return; matching = false; dispatch({ type: 'matches', hits: hits }); })
+          .catch(function (e) { if (my !== matchSeq) return; matching = false; render(); fail(e); });
+      }, wait || 0);
+    }
+    // Drop results still on their way to a list that no longer exists.
+    function stopMatch() { clearTimeout(matchTimer); matchSeq++; matching = false; }
+
+    function columnHead(col, at) {
+      var th = el('th', 'lt-th' + (col.keep ? '' : ' lt-off')); th.scope = 'col';
+      function move(to) {
+        if (to < 0 || to >= state.table.cols.length || to === at) return;
+        setTable(Csv.moveCol(state.table, at, to));
+        listBox.querySelectorAll('.lt-grip')[to].focus();
+      }
+      var top = el('div', 'lt-thtop');
+      var grip = el('button', 'lt-grip', '⠿'); grip.type = 'button'; grip.draggable = true;
+      grip.title = 'Drag to move, or use the left and right arrow keys';
+      grip.setAttribute('aria-label', 'Move column ' + col.label);
+      grip.addEventListener('dragstart', function (e) { dragFrom = at; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', col.label); });
+      grip.addEventListener('dragend', function () { dragFrom = -1; th.classList.remove('lt-over'); });
+      grip.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') { move(at - 1); e.preventDefault(); } else if (e.key === 'ArrowRight') { move(at + 1); e.preventDefault(); }
+      });
+      th.addEventListener('dragover', function (e) { if (dragFrom < 0) return; e.preventDefault(); th.classList.add('lt-over'); });
+      th.addEventListener('dragleave', function (e) { if (!th.contains(e.relatedTarget)) th.classList.remove('lt-over'); });
+      th.addEventListener('drop', function (e) {
+        if (dragFrom < 0) return;
+        e.preventDefault(); var from = dragFrom; dragFrom = -1;
+        setTable(Csv.moveCol(state.table, from, at));
+      });
+      var name = el('input', 'lt-name'); name.type = 'text'; name.value = col.label; name.size = Math.max(6, Math.min(28, col.label.length + 1));
+      name.setAttribute('aria-label', 'Name of column ' + (at + 1)); name.title = 'Click to rename';
+      name.addEventListener('change', function () {
+        var v = name.value.trim();
+        if (!v) { name.value = col.label; return; }
+        // no repaint: the click that ended the edit may be on another control of the table
+        col = Object.assign({}, col, { label: v }); name.value = v;
+        state = reduce(state, { type: 'cols', table: Csv.setCol(state.table, at, { label: v }) }); persist();
+      });
+      name.addEventListener('keydown', function (e) { if (e.key === 'Enter') name.blur(); });
+      top.appendChild(grip); top.appendChild(name); th.appendChild(top);
+      function check(text, field, tip, then) {
+        var l = el('label', 'lt-check'), b = el('input'); b.type = 'checkbox'; b.checked = col[field]; l.title = tip;
+        b.setAttribute('aria-label', text + ': ' + col.label);
+        b.onchange = function () {
+          var ch = {}; ch[field] = b.checked;
+          setTable(Csv.setCol(state.table, at, ch));
+          listBox.querySelectorAll('.lt-th')[at].querySelectorAll('input[type=checkbox]')[field === 'search' ? 0 : 1].focus();
+          if (then) then();
+        };
+        l.appendChild(b); l.appendChild(doc.createTextNode(text));
+        return l;
+      }
+      var checks = el('div', 'lt-checks');
+      checks.appendChild(check('Search', 'search', 'Use this column to find the Sonar rule', function () { rematch(400); }));
+      checks.appendChild(check('Export', 'keep', 'Keep this column in the Excel export'));
+      th.appendChild(checks);
+      return th;
+    }
+
+    function renderTable() {
+      var t = state.table;
+      var info = el('div', 'lt-tinfo');
+      info.appendChild(el('strong', '', t.name));
+      info.appendChild(el('span', '', state.cards.length + ' rule(s), ' + t.cols.length + ' column(s)'));
+      var hl = el('label', 'lt-check'), hb = el('input'); hb.type = 'checkbox'; hb.checked = t.header; hb.disabled = t.records.length < 2;
+      hb.onchange = function () { stopMatch(); dispatch({ type: 'header', on: hb.checked }); rematch(); };
+      hl.appendChild(hb); hl.appendChild(doc.createTextNode('First line holds the column names'));
+      info.appendChild(hl);
+      wrap = el('div', 'card lt-table');
+      var tb = el('table'), thead = el('thead'), hr = el('tr'), body = el('tbody');
+      t.cols.forEach(function (col, at) { hr.appendChild(columnHead(col, at)); });
+      var ph = el('th', 'lt-pcell', 'Sonar rule'); ph.scope = 'col'; hr.appendChild(ph);
+      thead.appendChild(hr);
+      rowEls = state.cards.map(function (_, i) { var tr = tableRow(i); body.appendChild(tr); return tr; });
+      tb.appendChild(thead); tb.appendChild(body); wrap.appendChild(tb);
+      listBox.appendChild(info); listBox.appendChild(wrap);
+    }
+
+    function importCsv(file) {
+      return file.arrayBuffer().then(function (b) {
+        var t = Csv.table(file.name, Csv.read(b));
+        if (!mayReplace()) return;
+        stopMatch(); wrap = null; matching = true;
+        dispatch({ type: 'table', table: t });
+        rematch();
+      });
     }
 
     // Rule picker: modal over the whole Sonar catalogue, list + facets on the left, details on the right.
@@ -352,6 +551,10 @@
         if (!q) { base = sortByKey(catalogue); fromSearch = false; apply(); return; }
         jfetch('/api/linter/search?limit=60&q=' + encodeURIComponent(q)).then(function (hits) {
           if (my !== seq) return;
+          if (state.table && q === (c.query || c.mine)) { // proposals used every column, this query only one
+            var known = {}; c.hits.forEach(function (h) { known[h.key] = 1; });
+            hits = c.hits.concat(hits.filter(function (h) { return !known[h.key]; }));
+          }
           base = joinHits(hits, catalogue); fromSearch = true; apply();
         }).catch(fail);
       }
@@ -382,45 +585,57 @@
     ta.setAttribute('aria-label', 'Your rules');
     ta.addEventListener('input', function () { state = Object.assign({}, state, { raw: ta.value }); });
     var go = btn('btn-primary', 'Find matches', function () {
+      if (!mayReplace()) return;
+      stopMatch();
+      var my = matchSeq;
       go.disabled = true;
       jfetch('/api/linter/split', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: ta.value })
         .then(function (rules) {
           if (rules && rules.rules) rules = rules.rules;
+          if (my !== matchSeq) return; // a CSV was imported meanwhile
           state = reduce(state, { type: 'split', raw: ta.value, rules: rules });
-          save(state, root.localStorage); render();
+          persist(); render();
           state.cards.forEach(function (c, i) {
-            search(i, c.mine, function (hits) { dispatch({ type: 'hits', i: i, hits: hits }); });
+            search(i, c.mine, function (hits) { if (my === matchSeq) dispatch({ type: 'hits', i: i, hits: hits }); });
           });
         }).catch(fail).then(function () { go.disabled = false; });
     });
-    var pbar = el('div', 'lt-pbar'); pbar.appendChild(go);
+    var cf = el('input'); cf.type = 'file'; cf.accept = '.csv,.tsv,.txt,text/csv'; cf.hidden = true; cf.title = 'Import a CSV file';
+    cf.onchange = function () { var f = cf.files[0]; cf.value = ''; if (f) importCsv(f).catch(fail); };
+    var pbar = el('div', 'lt-pbar');
+    [btn('', 'Import CSV…', function () { cf.click(); }), cf, go].forEach(function (x) { pbar.appendChild(x); });
     paste.appendChild(ta); paste.appendChild(pbar);
 
     var bar = el('div', 'lt-bar');
     var xl = btn('', 'Export Excel', function () { exportXlsx().catch(fail); }); // always enabled
-    var ex = btn('', 'Export session', function () {
-      var a = doc.createElement('a');
-      a.href = URL.createObjectURL(new root.Blob([serialise(state)], { type: 'application/json' }));
-      a.download = 'accord-linter-session.json'; a.click();
-    });
+    var xc = btn('', 'Export CSV', function () { download(state.table.name.replace(/\.[^.]*$/, '') + '-accord.csv', 'text/csv;charset=utf-8', buildCsv(state)); });
+    xc.title = 'The imported CSV with your choices added as columns';
+    var ex = btn('', 'Export session', function () { download('accord-linter-session.json', 'application/json', serialise(state)); });
     var im = el('input'); im.type = 'file'; im.accept = 'application/json'; im.hidden = true; im.title = 'Import a session';
     im.onchange = function () {
       var f = im.files[0]; if (!f) return;
-      f.text().then(function (t) { dispatch({ type: 'load', state: parse(t) }); notify('Session imported'); }).catch(fail);
+      f.text().then(function (t) { t = parse(t); stopMatch(); wrap = null; dispatch({ type: 'load', state: t }); notify('Session imported'); }).catch(fail);
       im.value = '';
     };
-    var imb = btn('', 'Import…', function () { im.click(); });
-    var rs = btn('btn-danger lt-end', 'Clear', function () { ta.value = ''; dispatch({ type: 'reset' }); });
-    [xl, ex, imb, im, rs].forEach(function (b) { bar.appendChild(b); });
+    var imb = btn('', 'Import session…', function () { im.click(); });
+    var rs = btn('btn-danger lt-end', 'Clear', function () { ta.value = ''; stopMatch(); wrap = null; dispatch({ type: 'reset' }); });
+    [xl, xc, ex, imb, im, rs].forEach(function (b) { bar.appendChild(b); });
     top.appendChild(paste); top.appendChild(bar);
     host.textContent = '';
     [top, warnBox, listBox].forEach(function (x) { host.appendChild(x); });
 
+    function renderWarnings() {
+      warnBox.textContent = '';
+      if (!matching) warnings(state).forEach(function (t) { warnBox.appendChild(el('span', 'chip chip-warn', t)); });
+    }
     function render() {
       if (doc.activeElement !== ta) ta.value = state.raw;
-      warnBox.textContent = '';
-      warnings(state).forEach(function (t) { warnBox.appendChild(el('span', 'chip chip-warn', t)); });
-      listBox.textContent = '';
+      xc.hidden = !state.table;
+      renderWarnings();
+      rowEls = [];
+      var left = wrap ? wrap.scrollLeft : 0, down = wrap ? wrap.scrollTop : 0; // read before the list is emptied
+      listBox.textContent = ''; wrap = null;
+      if (state.table) { renderTable(); wrap.scrollLeft = left; wrap.scrollTop = down; return; }
       state.cards.forEach(function (c, i) { listBox.appendChild(renderCard(c, i)); });
       if (state.cards.length) {
         var sc = el('div', 'card lt-sumcard');
@@ -437,20 +652,22 @@
       }
     }
     render();
+    // the page was closed before the proposals arrived
+    if (state.table && state.cards.every(function (c) { return !c.hits.length && c.state === 'prop'; })) { matching = true; render(); rematch(); }
   }
   api.mount = mount;
 
   // Excel export from anywhere (My linter or the Export panel): the server keeps no linter state
-  // across restarts, so the rows saved in this browser are sent right before the download.
+  // across restarts, so the rows shown in this browser are sent right before the download.
   // Resolves with the number of rows exported.
   function exportXlsx() {
-    var rows = buildRows(restore(root.localStorage));
-    return root.fetch('/api/linter/rows', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rows) })
+    var body = buildPayload(live ? live() : restore(root.localStorage)), n = (body.rows || body).length;
+    return root.fetch('/api/linter/rows', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) {
         if (!r.ok) return r.json().then(function (j) { throw new Error(j && j.erreur || r.statusText); });
         var a = root.document.createElement('a'); a.href = '/api/export/xlsx'; a.download = 'linter-rules.xlsx';
         root.document.body.appendChild(a); a.click(); a.remove();
-        return rows.length;
+        return n;
       });
   }
   api.exportXlsx = exportXlsx;
