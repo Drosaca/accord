@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 const PROVEN: [&str; 4] = ["conflict_no_witness", "exclusive", "fix_conflict", "fix_breaks_build"];
 
-fn is_sonar(r: &str) -> bool {
+pub(crate) fn is_sonar(r: &str) -> bool {
     r.contains(':')
 }
 

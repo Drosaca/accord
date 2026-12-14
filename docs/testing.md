@@ -15,6 +15,7 @@ scripts/check.sh
 | `accord-core/tests/derive.rs` | Derivation and exports. If `clang-tidy` is on `PATH` (or in `.venv/bin`), the derived `.clang-tidy` is checked with `--verify-config`; otherwise that step is skipped. |
 | `accord-core/tests/search.rs`, `search_holdout.rs` | Search quality against the evaluation sets in `knowledge/i18n` (FR and EN queries with expected rules). |
 | `accord-core/tests/xlsx.rs` | The Excel export opens and contains the expected sheets, headers and notes. Needs the `unzip` command. |
+| `accord-core/tests/links.rs` | The links of the Data panel against the bundle. |
 | `accord-core/tests/kb.rs` | Bundle loading and schema version. |
 | `accord/tests/api.rs` | The HTTP API end to end, including the analysis of every parity pair through the API, local-only access and the Sonar catalogue with code examples. |
 
@@ -24,6 +25,7 @@ scripts/check.sh
 node crates/accord/ui/tests/analyse.test.js   # pure renderers + refresh() under a fake DOM
 node crates/accord/ui/linter.js --selftest    # My linter reducer, rows, filters, examples
 node crates/accord/ui/tests/csv.test.js       # CSV reading, column layout, Excel and CSV exports, sessions
+node crates/accord/ui/tests/data.test.js      # Data panel: pairs, filters, wheel geometry, renderers
 node crates/accord/ui/tests/static.test.js    # no network assets, required ids and classes, English only
 ```
 

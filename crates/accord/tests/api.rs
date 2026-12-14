@@ -455,3 +455,17 @@ async fn test_table_routes_accept_more_than_the_default_body_limit() {
     let (s, _, _) = send(app(), req("PUT", "/api/linter/rows", "application/json", &big.to_string())).await;
     assert_eq!(s, StatusCode::OK);
 }
+
+#[tokio::test]
+async fn test_links_flag_the_active_rules_of_the_current_config() {
+    let a = app();
+    let active = |v: &Value| v["nodes"].as_array().unwrap().iter().filter(|n| n["active"] == true).map(|n| n["key"].as_str().unwrap().to_string()).collect::<Vec<_>>();
+    let v = get_json(&a, "/api/links").await;
+    assert!(v["links"].as_array().unwrap().iter().any(|l| l["kind"] == "conflict" && l["a"] == "cpp:S787" && l["b"] == "cpp:S1708"));
+    assert_eq!(v["coverage"]["sonar"]["examined"], 6);
+    assert!(active(&v).len() > 50);
+    let sonar = "<profile><name>P</name><language>cpp</language><rules><rule><repositoryKey>cpp</repositoryKey><key>S787</key><priority>MAJOR</priority><parameters/></rule></rules></profile>";
+    upload(&a, "/api/sonar", sonar).await;
+    upload(&a, "/api/tidy", "Checks: '-*,modernize-use-auto'\n").await;
+    assert_eq!(active(&get_json(&a, "/api/links").await), ["cpp:S787", "modernize-use-auto"]);
+}

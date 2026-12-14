@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Data panel: every known link between rules (Sonar / clang-tidy, Sonar / Sonar, clang-tidy /
+  clang-tidy) as a circular diagram, around one rule, or as a table. Filters by kind of link and by
+  current config.
 - My linter: import a CSV of in-house rules, whatever its columns. Delimiter and encoding are
   detected. Columns can be reordered, renamed, left out of the search or of the Excel export.
 - The Excel export of an imported CSV holds the kept columns, in the shown order, then the Sonar columns.

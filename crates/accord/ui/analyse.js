@@ -217,7 +217,7 @@ async function upload(kind, text) {
 }
 
 // ---- browser-only boot: tiles, delegated clicks, panels, hash, keyboard ----
-const PANELS = ['configurations', 'analyse', 'decisions', 'linter', 'export'];
+const PANELS = ['configurations', 'analyse', 'decisions', 'linter', 'export', 'data'];
 function pickFile(kind) {
   const i = document.createElement('input'); i.type = 'file'; if (kind === 'sonar') i.accept = '.xml,text/xml';
   i.onchange = async () => { if (i.files[0]) await upload(kind, await i.files[0].text()); };
@@ -278,7 +278,7 @@ function boot() {
   window.addEventListener('hashchange', () => showPanel(window.location.hash.slice(1)));
   window.addEventListener('keydown', e => {
     if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
-    const i = '12345'.indexOf(e.key);
+    const i = '123456'.indexOf(e.key);
     if (i < 0) return;
     e.preventDefault(); window.location.hash = '#' + PANELS[i];
   });

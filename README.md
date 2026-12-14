@@ -32,6 +32,10 @@ Requirements: a Rust toolchain (edition 2021). Node.js is only needed to run the
 | **My linter** | Paste your own rules (one per line or per block). Accord proposes the closest Sonar rule for each one; you validate it or pick another from the full catalogue. The rule picker shows each rule's description, references (MISRA, CERT, CWE, C++ Core Guidelines), parameters and the **noncompliant / compliant code examples** from the Sonar rule page. |
 | **Export** | Resolved `.clang-tidy`, Sonar profile (XML, ready to restore in SonarQube) and an Excel workbook of your My linter mapping. Warnings never block an export. |
 
+The **Data** panel draws every known link between rules: conflicts, contradictions, overlaps, linked
+settings, aliases, former names, and rules that share a counterpart. Click a kind to hide or show it, a
+rule to see its own links and why they exist. A missing link means "not examined", not "no conflict".
+
 My linter also imports a **CSV** with any columns. Every column is used for the search by default;
 untick "Search" on the ones that do not help. Drag a column (or use the arrow keys on its handle) to
 move it, click its name to rename it, untick "Export" to leave it out of the Excel workbook. *Export CSV*

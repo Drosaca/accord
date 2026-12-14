@@ -7,6 +7,7 @@
 <title>Accord</title>
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="linter.css">
+<link rel="stylesheet" href="data.css">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -26,6 +27,7 @@
     <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2.5"/><path d="M4 10h16M4 14.5h16M10 10v9"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M8 11l4 4 4-4M5 19.5h14"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></symbol>
+    <symbol id="i-links" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6.5" r="2.5"/><circle cx="18" cy="9" r="2.5"/><circle cx="9" cy="18" r="2.5"/><path d="m8.4 7 7.2 1.5M6.6 9l1.8 6.600M16.200 10.800 11 16.300"/></symbol>
   </defs>
 </svg>
 
@@ -38,6 +40,7 @@
       <a href="#decisions" class="nav-item" data-nav="decisions"><svg class="ico" aria-hidden="true"><use href="#i-scale"/></svg><span class="nav-label">Decisions</span><span class="pill pill-bad" id="count-decisions"></span></a>
       <a href="#linter" class="nav-item" data-nav="linter"><svg class="ico" aria-hidden="true"><use href="#i-wand"/></svg><span class="nav-label">My linter</span></a>
       <a href="#export" class="nav-item" data-nav="export"><svg class="ico" aria-hidden="true"><use href="#i-export"/></svg><span class="nav-label">Export</span></a>
+      <a href="#data" class="nav-item" data-nav="data"><svg class="ico" aria-hidden="true"><use href="#i-links"/></svg><span class="nav-label">Data</span></a>
     </nav>
     <p class="sidebar-foot"><svg class="ico" aria-hidden="true"><use href="#i-lock"/></svg><span>Local, 127.0.0.1. Nothing leaves your machine.</span></p>
   </aside>
@@ -109,11 +112,32 @@
       </header>
       <div id="export-body" class="stack"><div class="card empty">Nothing to export yet.</div></div>
     </section>
+
+    <section id="data" class="panel" hidden>
+      <header class="panel-head">
+        <h1>Data</h1>
+        <p class="lead">Every known link between Sonar rules and clang-tidy checks.</p>
+      </header>
+      <div class="stack">
+        <div class="dl-bar" id="data-toolbar">
+          <div class="segmented" id="data-scopes" role="tablist" aria-label="Which links"></div>
+          <div class="segmented" id="data-modes" role="group" aria-label="View"><button type="button" data-mode="wheel" aria-pressed="true">Diagram</button><button type="button" data-mode="table" aria-pressed="false">Table</button></div>
+          <label class="dl-check"><input type="checkbox" id="data-config">Only my config</label>
+          <label class="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="data-search" list="data-rules" placeholder="Find a rule" aria-label="Find a rule" autocomplete="off"></label>
+          <datalist id="data-rules"></datalist>
+        </div>
+        <div class="dl-legend" id="data-legend" role="group" aria-label="Kinds of link"></div>
+        <div class="dl-line"><button type="button" class="btn-link" id="data-back" hidden>← Back</button><strong id="data-summary"></strong><span id="data-hint"></span></div>
+        <div id="data-body" class="stack"><div class="card empty">Loading the links…</div></div>
+        <p class="dl-line" id="data-note"></p>
+      </div>
+    </section>
   </main>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="analyse.js"></script>
 <script src="csv.js"></script>
 <script src="linter.js"></script>
+<script src="data.js"></script>
 </body>
 </html>
