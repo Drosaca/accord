@@ -119,3 +119,16 @@ fn test_imported_table_without_kept_column() {
     let b = linter_table(&[row("a", Some("cpp:S907"), "validated")], Some(&LinterTable::default()), None, &Kb::embedded());
     assert!(text(&b).contains("cpp:S907"));
 }
+
+#[test]
+fn test_conflicting_sonar_rules_are_noted_on_both_rows() {
+    let kb = Kb::embedded();
+    let a = row("C comments only", Some("cpp:S787"), "validated");
+    let b = row("no trailing comments", Some("cpp:S1708"), "validated");
+    let t = text(&linter_table(&[a.clone(), row("x", Some("cpp:S907"), "validated"), b], None, None, &kb));
+    assert!(t.contains("conflicts with cpp:S1708 (no trailing comments)"));
+    assert!(t.contains("conflicts with cpp:S787 (C comments only)"));
+    assert_eq!(t.matches("conflicts with").count(), 2);
+    // the other rule is not in the list: nothing to say
+    assert!(!text(&linter_table(&[a], None, None, &kb)).contains("conflicts with"));
+}

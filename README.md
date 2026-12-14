@@ -29,7 +29,7 @@ Requirements: a Rust toolchain (edition 2021). Node.js is only needed to run the
 |---|---|
 | **Configurations** | Load a Sonar profile backup (XML) and a `.clang-tidy`. With no file, the built-in "Sonar way core" profile (176 rules) and the `.clang-tidy` derived from it are used. If only one side is loaded, the other is derived from it, and the UI says so. |
 | **Analysis** | Duplicates, overlaps, threshold-dependent pairs, parameter mismatches, unknown rules and checks, duplicate aliases, rules present on one side only. Pairs that were never reviewed stay "not reviewed": Accord does not guess. |
-| **Decisions** | Each proven conflict gets a choice: keep Sonar, keep clang-tidy, apply the option that reconciles them, or keep both. Without a decision, Sonar wins. |
+| **Decisions** | Each proven conflict gets a choice: keep Sonar, keep clang-tidy, apply the option that reconciles them, or keep both. Without a decision, Sonar wins over clang-tidy; two Sonar rules that conflict both stay, and the conflict is shown. |
 | **My linter** | Paste your own rules (one per line or per block). Accord proposes the closest Sonar rule for each one; you validate it or pick another from the full catalogue. The rule picker shows each rule's description, references (MISRA, CERT, CWE, C++ Core Guidelines), parameters and the **noncompliant / compliant code examples** from the Sonar rule page. |
 | **Export** | Resolved `.clang-tidy`, Sonar profile (XML, ready to restore in SonarQube) and an Excel workbook of your My linter mapping. Warnings never block an export. |
 

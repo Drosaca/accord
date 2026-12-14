@@ -60,7 +60,8 @@ pub struct Conflict {
     pub reason: String,
     /// Tidy options that make both rules compatible (empty: none known).
     pub fix_options: BTreeMap<String, String>,
-    /// "option" when `fix_options` is known, else "sonar" (Sonar leads).
+    /// "option" when `fix_options` is known, "both" between two Sonar rules (the user decides), else
+    /// "sonar" (Sonar leads).
     pub default_choice: String,
 }
 

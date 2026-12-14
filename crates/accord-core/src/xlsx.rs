@@ -87,6 +87,16 @@ fn cut(v: &str) -> String {
     }
 }
 
+/// Start of a rule text, on one line.
+fn short(v: &str) -> String {
+    let line = v.split_whitespace().collect::<Vec<_>>().join(" ");
+    if line.chars().count() > 60 {
+        format!("{}…", line.chars().take(59).collect::<String>())
+    } else {
+        line
+    }
+}
+
 fn write_row(ws: &mut Worksheet, r: u32, cells: &[(String, Format)]) {
     for (c, (v, f)) in cells.iter().enumerate() {
         let _ = ws.write_string_with_format(r, c as u16, cut(v), f);
@@ -156,6 +166,19 @@ pub fn linter_table(rows: &[LinterRow], table: Option<&LinterTable>, profile: Op
     cols.push(("Notes", 36.0));
     let last_col = (cols.len() - 1) as u16;
 
+    let clashes = crate::derive::sonar_conflicts(kb);
+    // "conflicts with cpp:S1708 (text of my other rule)", for each rule of the list on the other side
+    let conflict_notes = |key: &str| -> Vec<String> {
+        let mut out = Vec::new();
+        for other in clashes.iter().filter_map(|c| if c.a == key { Some(&c.b) } else if c.b == key { Some(&c.a) } else { None }) {
+            let mine: Vec<String> = rows.iter().filter(|r| r.sonar.as_ref() == Some(other)).map(|r| short(&r.mine)).collect();
+            if !mine.is_empty() {
+                out.push(format!("conflicts with {other} ({})", mine.join(", ")));
+            }
+        }
+        out
+    };
+
     let mut counts: BTreeMap<String, u32> = BTreeMap::new();
     for r in rows {
         *counts.entry(r.status.clone()).or_insert(0) += 1;
@@ -220,6 +243,9 @@ pub fn linter_table(rows: &[LinterRow], table: Option<&LinterTable>, profile: Op
                 notes.push(r.note.clone());
             }
             let equiv = r.sonar.as_deref().and_then(|k| tidy_equivalent(kb, k));
+            if let Some(k) = r.sonar.as_deref() {
+                notes.extend(conflict_notes(k));
+            }
             if r.sonar.is_none() {
                 notes.push("no equivalent".into());
             } else {

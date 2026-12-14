@@ -517,3 +517,27 @@ async fn linter_profile_completes_the_config_or_stands_alone() {
     upload(&a, "/api/sonar", v["sonar"].as_str().unwrap()).await;
     assert!(get_text(&a, "/api/export/sonar").await.contains("<name>Team (Accord)</name>"));
 }
+
+#[tokio::test]
+async fn two_conflicting_sonar_rules_both_stay_until_the_user_decides() {
+    let a = app();
+    let list = get_json(&a, "/api/sonar/conflicts").await;
+    assert!(list.as_array().unwrap().iter().any(|c| c["a"] == "cpp:S787" && c["b"] == "cpp:S1708" && c["reason"] != ""));
+
+    upload(&a, "/api/sonar", "<profile><name>T</name><language>cpp</language><rules>\
+        <rule><repositoryKey>cpp</repositoryKey><key>S787</key><parameters/></rule></rules></profile>").await;
+    let ask = || json!({"mode": "complete", "rules": ["cpp:S1708"], "levels": {}});
+    let v = profile_of(&a, ask()).await;
+    let x = v["sonar"].as_str().unwrap();
+    assert!(rule_of(x, "S787").is_some() && rule_of(x, "S1708").is_some(), "{v}");
+    assert_eq!((v["conflicts"][0]["a"].as_str(), v["conflicts"][0]["decided"].as_bool()), (Some("cpp:S787"), Some(false)));
+
+    // the result becomes the config, then the user decides
+    upload(&a, "/api/sonar", x).await;
+    assert!(get_text(&a, "/api/export/sonar").await.contains("<key>S1708</key>"));
+    let body = json!({"pair": "cpp:S787|cpp:S1708", "choice": "tidy"}).to_string();
+    let (s, _, _) = send(a.clone(), req("POST", "/api/decision", "application/json", &body)).await;
+    assert_eq!(s, StatusCode::OK);
+    let x = get_text(&a, "/api/export/sonar").await;
+    assert!(rule_of(&x, "S787").is_none() && rule_of(&x, "S1708").is_some());
+}

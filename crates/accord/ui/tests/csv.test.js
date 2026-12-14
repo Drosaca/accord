@@ -15,6 +15,20 @@ eq(C.read(new Uint8Array([0xff, 0xfe, ...Buffer.from('é;b\n1;2', 'utf16le')])).
 eq(C.read(bytes('sep=|\nx|y\n1|2\n')), { delim: '|', records: [['x', 'y'], ['1', '2']] });
 // a single column of sentences is not cut at its commas
 eq(C.read(bytes('Rule\nno goto, please\nno new, no delete, ever\n')), { delim: null, records: [['Rule'], ['no goto, please'], ['no new, no delete, ever']] });
+for (const x of ['Rule\nuse f(a,b)\nuse g(a,b)', 'Rule\nint x;\nint y;', 'Rule\nuse a,b,c\nno goto\nno new'])
+  eq(C.read(bytes(x)), { delim: null, records: x.split('\n').map(l => [l]) });
+// title lines above the column names are set aside
+const body = [['id', 'texte', 'dom'], ['1', 'a, b', 'x'], ['2', 'c', 'y']], csv = 'id;texte;dom\n1;a, b;x\n2;c;y\n';
+eq(C.read(bytes('Normes 2026\n' + csv)), { delim: ';', records: body, skipped: ['Normes 2026'] });
+eq(C.read(bytes('Normes 2026;;\n;;\nEquipe A;;\n' + csv)), { delim: ';', records: body, skipped: ['Normes 2026', 'Equipe A'] });
+eq(C.read(bytes('Team rules\n\nid,text,dom\n1,"a, b",x\n2,c,y\n')).skipped, ['Team rules']);
+eq(C.read(bytes('Normes\nid;texte\n1;a\n2;b\n')), { delim: ';', records: [['id', 'texte'], ['1', 'a'], ['2', 'b']], skipped: ['Normes'] });
+const titled = C.table('n.csv', C.read(bytes('Normes 2026\n' + csv)));
+eq([titled.header, titled.cols.map(c => c.label), C.rows(titled).length], [true, ['id', 'texte', 'dom'], 2]);
+eq(C.restore(JSON.parse(JSON.stringify(titled))), titled);
+// no title: two columns with one name missing, a lone row further down
+eq(C.read(bytes('id;\n1;a\n2;b\n')).skipped, undefined);
+eq(C.read(bytes('id;texte;dom\nStyle;;\n1;a;x\n')).records.length, 3);
 // short rows are completed; a quote inside a cell is an ordinary character
 eq(C.read(bytes('a;b;c\n1;2\n3;say "hi";4\n')).records, [['a', 'b', 'c'], ['1', '2', ''], ['3', 'say "hi"', '4']]);
 assert.throws(() => C.read(bytes('a;b\n1;"open\n2;3\n')), /line 2/);

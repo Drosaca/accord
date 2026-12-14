@@ -15,6 +15,10 @@
   a level per rule, then a Sonar profile and a `.clang-tidy` made from the result.
 - Sonar profile export: the severity, impacts, type, template and language of the loaded profile are kept.
   Every rule used to be written as MAJOR. Rules without a severity in the config get Sonar's default.
+- Two Sonar rules that conflict (S787 / S1708) both stay until you choose which one to keep. The first one
+  used to win silently, in the exports and in Complete my config. The buttons now name the rules.
+- My linter: "conflicts with …" on both lines whose Sonar rules conflict, and in the notes of the Excel export.
+- CSV import: title lines above the column names are recognised and left out.
 - Accord listens on port 27182 by default instead of a random one, so that the browser finds the saves again.
 
 ## 0.1.0 (2026-12-10)

@@ -296,7 +296,8 @@ fn find_conflicts(sonar: &SonarProfile, tidy: &TidyConfig, enabled: &BTreeSet<St
             kind: kind.into(),
             reason,
             fix_options: BTreeMap::new(),
-            default_choice: "sonar".into(),
+            // between two Sonar rules neither side leads: both stay until the user decides
+            default_choice: if is_sonar(&a) && is_sonar(&b) { "both" } else { "sonar" }.into(),
         });
         if entry.fix_options.is_empty() && !fix.is_empty() {
             entry.fix_options = fix;
@@ -337,6 +338,12 @@ fn find_conflicts(sonar: &SonarProfile, tidy: &TidyConfig, enabled: &BTreeSet<St
         add(a, b, "proven", format!("{why} {id}"), extra);
     }
     out.into_values().collect()
+}
+
+/// The proven conflicts between two Sonar rules, whatever the profile.
+pub fn sonar_conflicts(kb: &Kb) -> Vec<Conflict> {
+    let all = SonarProfile { rules: kb.sonar_rules_ui.iter().map(|r| (r.key.clone(), BTreeMap::new())).collect(), ..Default::default() };
+    find_conflicts(&all, &TidyConfig::default(), &Default::default(), &Know::new(kb))
 }
 
 /// Complete the workspace. Configs are optional: with none, the built-in "Sonar way core" and the `.clang-tidy`
@@ -380,7 +387,8 @@ pub struct Resolution {
     pub dropped: Vec<(String, String)>,
 }
 
-fn choice_of<'a>(ws: &'a Workspace, c: &'a Conflict) -> (&'a str, bool) {
+/// The choice that applies to a conflict, and whether the user made it.
+pub fn choice_of<'a>(ws: &'a Workspace, c: &'a Conflict) -> (&'a str, bool) {
     let rev = format!("{}|{}", c.b, c.a);
     for d in ws.decisions.iter().rev() {
         if (d.pair == c.pair || d.pair == rev) && ["sonar", "tidy", "option", "both"].contains(&d.choice.as_str()) {
@@ -390,7 +398,7 @@ fn choice_of<'a>(ws: &'a Workspace, c: &'a Conflict) -> (&'a str, bool) {
     (c.default_choice.as_str(), false)
 }
 
-/// Apply decisions (default: Sonar leads, or the resolving options when known) to the conflicts.
+/// Apply decisions (default: Sonar leads clang-tidy, two Sonar rules both stay, or the resolving options when known) to the conflicts.
 pub fn resolve(ws: &Workspace) -> Resolution {
     let mut live_s: BTreeSet<String> = ws.sonar.rules.keys().cloned().collect();
     let mut live_t: BTreeSet<String> = ws.tidy_enabled.iter().cloned().collect();

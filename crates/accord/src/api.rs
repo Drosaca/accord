@@ -101,6 +101,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/linter/match", post(linter_match).layer(DefaultBodyLimit::max(TABLE_LIMIT)))
         .route("/api/sonar/rules", get(sonar_rules))
         .route("/api/sonar/profile", get(sonar_profile))
+        .route("/api/sonar/conflicts", get(sonar_conflicts))
         .route("/api/linter/profile", post(linter_profile))
         .route("/api/linter/rows", put(linter_rows).layer(DefaultBodyLimit::max(TABLE_LIMIT)))
         .route("/api/links", get(get_links))
@@ -404,6 +405,15 @@ async fn sonar_profile(State(st): State<AppState>) -> Json<Value> {
     Json(json!({"name": ws.sonar.name, "origin": origin_str(ws.sonar_origin), "rules": rules}))
 }
 
+/// The proven conflicts between two Sonar rules, so that My linter can point at them.
+async fn sonar_conflicts(State(st): State<AppState>) -> Json<Value> {
+    Json(derive::sonar_conflicts(&st.0.kb).iter().map(conflict_json).collect())
+}
+
+fn conflict_json(c: &accord_core::Conflict) -> Value {
+    json!({"a": c.a, "b": c.b, "reason": c.reason})
+}
+
 #[derive(Deserialize)]
 struct ProfileIn {
     /// "complete": the current profile plus `rules`. "only": `rules` alone.
@@ -453,9 +463,17 @@ async fn linter_profile(State(st): State<AppState>, body: Bytes) -> Res<Json<Val
     out.decisions = ws.decisions;
     let r = derive::resolve(&out);
     let dropped: Vec<Value> = r.dropped.iter().map(|(rule, reason)| json!({"rule": rule, "reason": reason})).collect();
+    let kept = |k: &String| r.sonar.contains(k);
+    let conflicts: Vec<Value> = out.conflicts.iter().filter(|c| kept(&c.a) && kept(&c.b)).map(|c| {
+        let mut v = conflict_json(c);
+        v["decided"] = json!(derive::choice_of(&out, c).1);
+        v
+    }).collect();
     Ok(Json(json!({
         "name": name,
         "rules": r.sonar.len(),
+        // pairs of Sonar rules that conflict and are both in the result
+        "conflicts": conflicts,
         "dropped": dropped,
         "unknown": unknown,
         "sonar": derive::export_sonar(&out, &name, &smeta, &q.levels, &st.0.kb),

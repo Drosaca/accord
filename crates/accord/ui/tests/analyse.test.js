@@ -20,6 +20,10 @@ const dec = A.renderDecisions(res.conflicts);
 assert(dec.includes('data-pair="cpp:S1|x-y"') && dec.includes('keep Sonar') && dec.includes('keep both'));
 assert(dec.split('data-choice="option"').length === 2, 'option button only when known');
 assert(dec.includes('aria-pressed="true"') && dec.includes('decided') && dec.includes('default: '));
+// two rules of the same tool are named: "keep Sonar" would not say which one
+const twins = A.renderDecisions([{ pair: 'cpp:S787|cpp:S1708', a: 'cpp:S787', b: 'cpp:S1708', kind: 'proven', reason: 'r', fix_options: {}, default_choice: 'both', decision: null, choice: 'both' }]);
+assert(twins.includes('>keep cpp:S787<') && twins.includes('>keep cpp:S1708<') && twins.includes('default: keep both') && !twins.includes('keep Sonar') && !twins.includes('keep clang-tidy'));
+assert(dec.includes('>keep a-b<') && dec.includes('>keep c-d<'));
 const out = A.renderAnalysis(g) + dec + A.renderResolution(res) + A.renderExport();
 assert(out.length > 500 && out.includes('cpp:S134') && out.includes('modernize-use-override'));
 assert(out.includes('a-b: r2'));
