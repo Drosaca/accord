@@ -32,7 +32,7 @@ browser ──► │ main.rs  serves the embedded UI on 127.0.0.1     │
 
 ## accord (server)
 
-`main.rs` binds `127.0.0.1` (a free port unless `--port` is given), serves the UI files
+`main.rs` binds `127.0.0.1` (port 27182 unless `--port` is given, a free port when it is taken), serves the UI files
 compiled into the binary with `Cache-Control: no-store`, and opens the browser unless
 `--no-browser` is passed. A middleware refuses any request whose `Host` or `Origin` is not
 local.
@@ -53,14 +53,16 @@ All bodies are JSON unless stated. Errors are `{"erreur": "<message>"}` with a 4
 | GET | `/api/linter/search?q=…&limit=…` | Ranked Sonar rules for a query (limit 1–100, default 8). |
 | GET | `/api/sonar/rules` | The whole Sonar catalogue for the rule picker, with `examples` and `in_profile`. |
 | POST | `/api/linter/match` | `{"rows": [["cell", …], …], "limit": 5}`: ranked Sonar rules for each row of an imported table. |
+| GET | `/api/sonar/profile` | Rules of the current Sonar profile with their severity and parameters. |
+| POST | `/api/linter/profile` | `{"mode": "complete\|only", "rules": ["cpp:S107"], "levels": {"cpp:S107": "MINOR"}}`: the Sonar profile and `.clang-tidy` made from My linter, with or without the current profile. Stores nothing. |
 | PUT | `/api/linter/rows` | The My linter rows to put in the next Excel export: a list of rows, or `{"columns": […], "rows": […]}` where each row has its `cells`. |
 | GET | `/api/links` | Every known link between rules (`nodes`, `links`, `coverage`); `active` follows the current config. |
 | GET | `/api/export/clang-tidy` | Resolved `.clang-tidy`. |
 | GET | `/api/export/sonar` | Resolved Sonar profile backup (XML). |
 | GET | `/api/export/xlsx` | Excel workbook of the My linter rows. |
 
-State lives in memory only: restarting the server resets it. The My linter session is kept
-in the browser's `localStorage` and can be exported or imported as JSON.
+State lives in memory only: restarting the server resets it. The My linter lists are saved in the
+browser (IndexedDB, per address and port).
 
 ## UI
 
@@ -69,7 +71,8 @@ Plain HTML, CSS and ES2020 in `crates/accord/ui`, no framework, no build step, n
 - `analyse.js`: Configurations, Analysis, Decisions and Export panels. The `render*`
   functions are pure (data in, HTML out) so they can be tested under Node.
 - `data.js`: Data panel. Pure layout and SVG / HTML renderers, then the page glue.
-- `csv.js`: CSV reading and writing, and the layout of the imported columns. Pure, tested under Node.
+- `saves.js`: the saves of My linter in IndexedDB (an index of saves, and their content).
+- `csv.js`: CSV reading and the layout of the imported columns. Pure, tested under Node.
 - `linter.js`: My linter. A pure reducer holds the state; the DOM layer renders cards and
   the rule picker (filters by type, severity, "in my config", deprecated; detail pane with
   description, code examples, references, parameters and tags).
@@ -79,5 +82,5 @@ Plain HTML, CSS and ES2020 in `crates/accord/ui`, no framework, no build step, n
 1. The user loads zero, one or two files. Missing sides are completed by `derive`.
 2. `analysis` compares both sides against the knowledge base.
 3. Decisions are applied by `derive` to produce the resolution and the exports.
-4. My linter is independent of the analysis: it only uses `search` and the Sonar catalogue,
-   plus the loaded profile to say whether a rule is active.
+4. My linter does not change the analysis: it uses `search`, the Sonar catalogue and the loaded profile.
+   "Complete my config" builds a profile from both; it becomes the config only with "Use as my config".

@@ -3,6 +3,7 @@
 //! Port of the policy of `rulemap/configgen.py`: Sonar leads, proven conflicts are resolved by options
 //! when known else the tidy side is dropped, deprecated Sonar rules stay out of a derived `.clang-tidy`,
 //! and only measured thresholds are written (the bundle `extras.tidy_options` are already measured).
+use crate::config::{escape, El, SonarMeta, SEVERITIES};
 use crate::*;
 use serde_json::Value;
 use std::collections::{BTreeMap, BTreeSet};
@@ -489,12 +490,46 @@ pub fn export_tidy(ws: &Workspace) -> String {
     text
 }
 
-fn escape(v: &str) -> String {
-    v.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
+/// Severity of a rule: the level chosen by the user, else the one of the loaded profile, else Sonar's default.
+pub fn severity(rule: &str, levels: &BTreeMap<String, String>, meta: &SonarMeta, kb: &Kb) -> String {
+    let known = |v: &str| SEVERITIES.contains(&v);
+    levels
+        .get(rule)
+        .filter(|v| known(v))
+        .or_else(|| meta.rules.get(rule).map(|r| &r.severity).filter(|v| known(v)))
+        .or_else(|| kb.sonar_rules_ui.iter().find(|r| r.key == rule).map(|r| &r.severity).filter(|v| known(v)))
+        .cloned()
+        .unwrap_or_else(|| "MAJOR".into())
 }
 
-/// Sonar quality profile backup XML (rules kept after the decisions, with their parameters).
-pub fn export_sonar(ws: &Workspace, name: &str) -> String {
+/// `<impacts>` (SonarQube 10 and later) moved to a new severity: the impact on the quality the rule type stands
+/// for, or every impact when none matches.
+fn impacts_at(extra: &mut [El], severity: &str) {
+    let level = match severity {
+        "CRITICAL" => "HIGH",
+        "MAJOR" => "MEDIUM",
+        "MINOR" => "LOW",
+        other => other, // BLOCKER, INFO
+    };
+    let quality = match extra.iter().find(|e| e.name == "type").map(|e| e.text.trim()) {
+        Some("BUG") => "RELIABILITY",
+        Some("VULNERABILITY") => "SECURITY",
+        _ => "MAINTAINABILITY",
+    };
+    let on_quality = |i: &El| i.children.iter().any(|c| c.name == "softwareQuality" && c.text.trim() == quality);
+    for impacts in extra.iter_mut().filter(|e| e.name == "impacts") {
+        let matched = impacts.children.iter().any(on_quality);
+        for i in impacts.children.iter_mut().filter(|i| !matched || on_quality(i)) {
+            for s in i.children.iter_mut().filter(|c| c.name == "severity") {
+                s.text = level.into();
+            }
+        }
+    }
+}
+
+/// Sonar quality profile backup XML: the rules kept after the decisions, with their parameters, their severity
+/// (see `severity`) and everything else the loaded profile says about them.
+pub fn export_sonar(ws: &Workspace, name: &str, meta: &SonarMeta, levels: &BTreeMap<String, String>, kb: &Kb) -> String {
     let r = resolve(ws);
     let mut body = String::new();
     for rule in &r.sonar {
@@ -504,14 +539,22 @@ pub fn export_sonar(ws: &Workspace, name: &str) -> String {
             .map(|(k, v)| format!("<parameter><key>{}</key><value>{}</value></parameter>", escape(k), escape(v)))
             .collect();
         let params = if params.is_empty() { "<parameters/>".to_string() } else { format!("<parameters>{params}</parameters>") };
+        let level = severity(rule, levels, meta, kb);
+        let info = meta.rules.get(rule).cloned().unwrap_or_default();
+        let mut extra = info.extra;
+        if level != info.severity {
+            impacts_at(&mut extra, &level);
+        }
+        let extra: String = extra.iter().map(El::to_xml).collect();
         body.push_str(&format!(
-            "<rule><repositoryKey>{}</repositoryKey><key>{}</key><priority>MAJOR</priority>{params}</rule>",
+            "<rule><repositoryKey>{}</repositoryKey><key>{}</key>{extra}<priority>{level}</priority>{params}</rule>",
             escape(repo),
             escape(key)
         ));
     }
+    let language = if meta.language.is_empty() { "cpp" } else { &meta.language };
     format!(
-        "<?xml version=\"1.0\" encoding=\"UTF-8\"?><profile><name>{}</name><language>cpp</language><rules>{body}</rules></profile>",
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?><profile><name>{}</name><language>{language}</language><rules>{body}</rules></profile>",
         escape(name)
     )
 }

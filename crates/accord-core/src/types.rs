@@ -100,6 +100,8 @@ pub struct LinterRow {
     pub status: String,
     pub confidence: String,
     pub note: String,
+    /// Severity the rule has in the exported profile; empty: Sonar's default.
+    pub severity: String,
 }
 
 /// Columns of an imported table to put in the Excel export, already renamed, filtered and ordered.

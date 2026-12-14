@@ -135,7 +135,10 @@ function renderExport() {
   ].map(([p, t, d, i, tone]) =>
     `<a class="tile link" href="/api/export/${p}" download><span class="tile-icon tone-${tone}" aria-hidden="true">${ico(i)}</span>` +
     `<div class="tile-text"><div class="tile-title"><h2>${esc(t)}</h2></div><p class="tile-hint">${esc(d)}</p></div>` +
-    `<span class="tile-chev" aria-hidden="true">${ico('chevron')}</span></a>`).join('') + '</div>';
+    `<span class="tile-chev" aria-hidden="true">${ico('chevron')}</span></a>`).join('') +
+    `<button type="button" class="tile link" data-complete><span class="tile-icon tone-blue" aria-hidden="true">${ico('links')}</span>` +
+    `<span class="tile-text"><span class="tile-title"><strong>Complete my config…</strong></span><span class="tile-hint">Compare My linter with this config, choose the levels, export the result.</span></span>` +
+    `<span class="tile-chev" aria-hidden="true">${ico('chevron')}</span></button></div>`;
 }
 
 // ---- page glue (kept defensive: tests run refresh() under a fake document) ----
@@ -260,6 +263,7 @@ function boot() {
   // Excel: send the My linter rows (kept in this browser) before downloading, or the sheet is empty
   const ex = $('export-body');
   if (ex) ex.addEventListener('click', e => {
+    if (e.target.closest('[data-complete]') && window.AccordLinter) { window.AccordLinter.openCompare(); return; }
     const a = e.target.closest('a[href="/api/export/xlsx"]');
     if (!a || !window.AccordLinter) return;
     e.preventDefault();
@@ -288,5 +292,6 @@ function boot() {
 if (typeof module !== 'undefined') module.exports = { esc, renderConfig, renderAnalysis, renderDecisions, renderResolution, renderExport, refresh };
 if (typeof window !== 'undefined') {
   window.accordToast = toast;
+  window.accordUpload = upload;
   window.addEventListener('DOMContentLoaded', boot);
 }

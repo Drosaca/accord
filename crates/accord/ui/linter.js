@@ -1,7 +1,8 @@
 /* Accord linter builder: plain ES2020. Pure functions first, DOM mount last. */
 (function (root) {
   'use strict';
-  var KEY = 'accord.linter';
+  var KEY = 'accord.linter'; // where versions before the saves kept their only list
+  var Saves = root.AccordSaves || null;
   var Csv = root.AccordCsv || (typeof require !== 'undefined' ? require('./csv.js') : null);
   var LABEL = { valid: 'validated', prop: 'proposed', none: 'no equivalent' };
   // the search returns French confidence keys (forte/moyenne/faible); they stay the internal values
@@ -19,7 +20,27 @@
     return Csv.rows(t).map(function (r) { return card(r[main].trim() || r.filter(function (x) { return x.trim(); })[0]); });
   }
 
-  // State: { raw, cards, table? }. `table` is the imported CSV; cards[i] is then its i-th data row.
+  // A level of '' goes back to the one of the config.
+  function withLevel(levels, key, level) {
+    var l = Object.assign({}, levels);
+    if (level) l[key] = level; else delete l[key];
+    return l;
+  }
+
+  // The choices of another list applied line by line, whatever the lines say. Undecided lines change nothing.
+  function merged(cards, from) {
+    return cards.map(function (c, i) {
+      var f = from[i], h = f && f.state === 'valid' ? picked(f) : null;
+      if (h) {
+        var known = c.hits.some(function (x) { return x.key === h.key; });
+        return Object.assign({}, c, { hits: known ? c.hits : [h].concat(c.hits), pick: h.key, state: 'valid', refused: false, note: f.note, query: f.query });
+      }
+      return f && f.refused ? Object.assign({}, c, { pick: null, state: 'none', refused: true, note: f.note, query: f.query }) : c;
+    });
+  }
+
+  // State: { raw, cards, table?, levels? }. `table` is the imported CSV; cards[i] is then its i-th data row.
+  // `levels`: severity chosen per Sonar rule.
   // Pure reducer: (state, action) -> new state.
   function reduce(s, a) {
     s = s || empty();
@@ -43,14 +64,16 @@
           if (x.refused) return Object.assign({}, x, { hits: hits });
           return Object.assign({}, x, { hits: hits, pick: hits.length ? hits[0].key : null, state: hits.length ? 'prop' : 'none' });
         });
-        return { raw: s.raw, cards: cards, table: s.table };
+        return Object.assign({}, s, { cards: cards });
       case 'table': return { raw: s.raw, cards: tableCards(a.table), table: a.table };
-      case 'cols': return { raw: s.raw, cards: s.cards, table: a.table };
+      case 'cols': return Object.assign({}, s, { table: a.table });
       case 'header': { // the first line of the file becomes, or stops being, a rule
         if (!s.table || s.table.header === a.on || s.table.records.length < 2) return s;
         var t = Csv.setHeader(s.table, a.on);
-        return { raw: s.raw, cards: a.on ? cards.slice(1) : tableCards(t).slice(0, 1).concat(cards), table: t };
+        return Object.assign({}, s, { cards: a.on ? cards.slice(1) : tableCards(t).slice(0, 1).concat(cards), table: t });
       }
+      case 'level': return Object.assign({}, s, { levels: withLevel(s.levels, a.key, a.level) });
+      case 'merge': return Object.assign({}, s, { cards: merged(cards, a.from.cards), levels: Object.assign({}, s.levels, a.from.levels) });
       case 'validate':
         if (c.pick) c.state = 'valid'; else c.state = 'none';
         break;
@@ -68,9 +91,7 @@
       default: return s;
     }
     cards[a.i] = c;
-    var next = { raw: s.raw, cards: cards };
-    if (s.table) next.table = s.table;
-    return next;
+    return Object.assign({}, s, { cards: cards });
   }
 
   function picked(c) {
@@ -94,21 +115,13 @@
 
   // Body of PUT /api/linter/rows: the rows, with the kept columns when they come from a CSV.
   function buildPayload(s) {
-    var rows = buildRows(s);
+    var rows = buildRows(s).map(function (r) { return Object.assign(r, { level: r.sonar && (s.levels || {})[r.sonar] || '' }); });
     if (!s.table) return rows;
     var k = Csv.kept(s.table);
     return { columns: k.columns, rows: rows.map(function (r, i) { return Object.assign(r, { cells: k.cells[i] }); }) };
   }
 
-  // The imported CSV with the choices appended.
-  function buildCsv(s) {
-    return Csv.enriched(s.table, buildRows(s).map(function (r, i) {
-      var h = r.sonar ? picked(s.cards[i]) : null;
-      return [r.sonar || '', h ? h.name || h.title_fr || '' : '', r.status, h ? r.confidence || 'manual' : ''];
-    }));
-  }
-
-  // Choices that importing or pasting again would lose.
+  // Lines the user decided on.
   function decided(s) { return s.cards.filter(function (c) { return c.state === 'valid' || c.refused; }).length; }
 
   function warnings(s) {
@@ -124,13 +137,17 @@
     return w;
   }
 
-  function serialise(s) { return JSON.stringify({ version: 1, raw: s.raw, cards: s.cards, table: s.table }); }
-
-  function parse(text) {
-    var o = JSON.parse(text);
-    if (!o || !Array.isArray(o.cards)) throw new Error('invalid session');
+  // ---- Saves: what is kept, and how it is read back ----
+  function snapshot(s) {
+    var o = { version: 2, raw: s.raw, cards: s.cards };
+    if (s.table) o.table = s.table;
+    if (s.levels) o.levels = s.levels;
+    return o;
+  }
+  function revive(o) {
+    if (!o || !Array.isArray(o.cards)) throw new Error('This save cannot be read.');
     var t = Csv.restore(o.table);
-    if (o.table && (!t || Csv.rows(t).length !== o.cards.length)) throw new Error('invalid session');
+    if (o.table && (!t || Csv.rows(t).length !== o.cards.length)) throw new Error('This save cannot be read.');
     var s = { raw: String(o.raw || ''), cards: o.cards.map(function (c) {
       var k = { mine: String(c.mine || ''), hits: Array.isArray(c.hits) ? c.hits : [], pick: c.pick || null,
         state: ['valid', 'prop', 'none'].indexOf(c.state) >= 0 ? c.state : 'prop', query: c.query || '', note: c.note || '' };
@@ -138,12 +155,36 @@
       return k;
     }) };
     if (t) s.table = t;
+    Object.keys(o.levels || {}).forEach(function (k) { if (SEVS[o.levels[k]]) s.levels = withLevel(s.levels, k, o.levels[k]); });
     return s;
   }
 
-  function save(s, store) { store.setItem(KEY, serialise(s)); }
-  function restore(store) {
-    try { var t = store.getItem(KEY); return t ? parse(t) : empty(); } catch (e) { return empty(); }
+  // ---- My linter against the config (pure) ----
+  var STATUS = {
+    added: { label: 'Added', tone: 'ok', hint: 'In My linter, not in my config' },
+    present: { label: 'Already present', tone: 'info', hint: 'In My linter and in my config' },
+    missing: { label: 'Missing', tone: 'warn', hint: 'In my config, not in My linter' }
+  };
+  // profile: { rules: [{ key, severity, params }] }. One entry per Sonar rule, from My linter's point of view:
+  // { key, status, rule, mine: [my rules], severity (kept when no level is chosen), params }
+  function compare(s, catalogue, profile) {
+    var cat = {}, conf = {}, mine = {};
+    (catalogue || []).forEach(function (r) { cat[r.key] = r; });
+    profile.rules.forEach(function (r) { conf[r.key] = r; });
+    s.cards.forEach(function (c) {
+      var h = c.state === 'valid' && picked(c);
+      if (h) (mine[h.key] = mine[h.key] || { hit: h, texts: [] }).texts.push(c.mine);
+    });
+    function entry(key, status) {
+      var r = cat[key] || Object.assign({ key: key }, mine[key] && mine[key].hit);
+      return { key: key, status: status, rule: r, mine: mine[key] ? mine[key].texts : [],
+        severity: conf[key] ? conf[key].severity : r.severity || 'MAJOR', params: conf[key] ? conf[key].params : {} };
+    }
+    var own = sortByKey(Object.keys(mine).map(function (k) { return { key: k }; })).map(function (x) { return x.key; });
+    var rest = sortByKey(profile.rules).map(function (r) { return r.key; }).filter(function (k) { return !mine[k]; });
+    return own.filter(function (k) { return !conf[k]; }).map(function (k) { return entry(k, 'added'); })
+      .concat(own.filter(function (k) { return conf[k]; }).map(function (k) { return entry(k, 'present'); }))
+      .concat(rest.map(function (k) { return entry(k, 'missing'); }));
   }
 
   // ---- Rule picker (pure) ----
@@ -189,15 +230,15 @@
       confidence: r.confidence || '', matched_terms: r.matched_terms || [], deprecated: !!r.deprecated };
   }
 
-  var api = { reduce: reduce, buildRows: buildRows, warnings: warnings, serialise: serialise,
-    parse: parse, save: save, restore: restore, empty: empty, KEY: KEY,
+  var api = { reduce: reduce, buildRows: buildRows, warnings: warnings, snapshot: snapshot, revive: revive, empty: empty, compare: compare,
     joinHits: joinHits, filterRules: filterRules, sortByKey: sortByKey, toHit: toHit, examples: examples,
-    buildPayload: buildPayload, buildCsv: buildCsv, decided: decided };
+    buildPayload: buildPayload, decided: decided };
 
   // ---- DOM (browser only) ----
   var live = null; // current state of the mounted panel
+  var ready = Promise.resolve(); // settled once the last save is back
   function mount(host) {
-    var doc = root.document, state = restore(root.localStorage), full = false;
+    var doc = root.document, state = empty();
     live = function () { return state; };
     function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
     function btn(cls, text, fn) { var b = el('button', 'btn ' + cls, text); b.type = 'button'; if (fn) b.onclick = fn; return b; }
@@ -205,21 +246,46 @@
       if (typeof root.accordToast === 'function') root.accordToast(msg, kind); else if (kind === 'bad' && root.alert) root.alert(msg);
     }
     function fail(e) { notify(e && e.message ? e.message : String(e), 'bad'); }
+
+    // ---- Saves: the list on screen is written by itself after every change ----
+    var store = null, save = null, pending = null, broken = false;
+    function unsaved(e) {
+      if (!broken) notify('This list is not saved: ' + (e && e.message || e), 'bad');
+      broken = true; showSaved();
+    }
+    function remember(id) {
+      try { if (id) root.localStorage.setItem(Saves.CURRENT, id); else root.localStorage.removeItem(Saves.CURRENT); } catch (e) { /* the list of saves still has it */ }
+    }
+    function flush() {
+      if (!pending) return Promise.resolve();
+      clearTimeout(pending); pending = null;
+      if (!store) return Promise.resolve();
+      save = Object.assign({}, save, { updated: Date.now(), rules: state.cards.length, decided: decided(state) });
+      return store.put(save, snapshot(state)).then(function () { broken = false; showSaved(); }, unsaved);
+    }
     function persist() {
-      try { save(state, root.localStorage); full = false; } catch (e) {
-        // an older saved state must not come back on reload as if it were this one
-        root.localStorage.removeItem(KEY);
-        if (!full) notify('Too large to be kept by the browser: use Export session before closing.', 'bad');
-        full = true;
+      if (!save) {
+        if (!state.cards.length) return;
+        save = Saves.create(state.table ? state.table.name : 'Pasted rules', Date.now());
+        remember(save.id);
       }
+      clearTimeout(pending); pending = setTimeout(flush, 300);
+    }
+    // Leave the current save as it is and show another list.
+    function leave(next, meta) {
+      flush(); stopMatch(); wrap = null;
+      state = next; save = meta || null; remember(save && save.id);
+      if (!save) persist();
+      ta.value = state.raw; render(); showSaved();
+      resume();
+    }
+    function showSaved() {
+      savedAs.textContent = broken ? 'Not saved' : save ? 'Saved in this browser: ' + save.name + ', ' + new Date(save.updated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+      savedAs.className = 'lt-saved' + (broken ? ' is-bad' : '');
     }
     function dispatch(a) {
       state = reduce(state, a); persist();
       if (state.table && a.i != null && rowEls[a.i]) renderRow(a.i); else render();
-    }
-    function mayReplace() {
-      var n = decided(state);
-      return !n || root.confirm('This replaces the current list and its ' + n + ' decision(s). Continue?');
     }
     function download(name, type, text) {
       var a = doc.createElement('a'), url = URL.createObjectURL(new root.Blob([text], { type: type }));
@@ -393,18 +459,66 @@
     }
 
     function importCsv(file) {
+      if (/\.json$/i.test(file.name)) { // a session exported by an earlier version
+        return file.text().then(function (x) { leave(revive(JSON.parse(x))); });
+      }
       return file.arrayBuffer().then(function (b) {
         var t = Csv.table(file.name, Csv.read(b));
-        if (!mayReplace()) return;
-        stopMatch(); wrap = null; matching = true;
-        dispatch({ type: 'table', table: t });
-        rematch();
+        leave(reduce(empty(), { type: 'table', table: t })); // a new file is a new save
       });
     }
 
     // Rule picker: modal over the whole Sonar catalogue, list + facets on the left, details on the right.
     var catalogue = [];
     function loadCatalogue() { return jfetch('/api/sonar/rules').then(function (r) { catalogue = r; return r; }); }
+
+    // Everything known about a Sonar rule. o: { chips: [], search: bool, sections: [], params: {} }
+    function ruleDetail(box, r, o) {
+      box.appendChild(el('h3', 'lt-pk-dtitle', title(r)));
+      box.appendChild(el('div', 'lt-key', r.key));
+      var chips = el('div', 'lt-chips');
+      if (r.type) chips.appendChild(el('span', 'chip chip-info', TYPES[r.type] || r.type));
+      if (r.severity) chips.appendChild(el('span', 'chip ' + (/BLOCKER|CRITICAL/.test(r.severity) ? 'chip-bad' : 'chip-warn'), (o.severityName || '') + (SEVS[r.severity] || r.severity)));
+      o.chips.forEach(function (x) { chips.appendChild(x); });
+      if (r.deprecated) chips.appendChild(el('span', 'chip chip-warn', 'deprecated'));
+      if (o.search && r.confidence) chips.appendChild(chip(r.confidence));
+      box.appendChild(chips);
+      if (o.search && r.matched_terms && r.matched_terms.length) box.appendChild(el('div', 'lt-terms', 'Matched terms: ' + r.matched_terms.join(', ')));
+      (o.sections || []).forEach(function (x) { box.appendChild(x); });
+      if (r.summary) { box.appendChild(el('div', 'lt-label', 'Description')); box.appendChild(el('p', 'lt-pk-summary', r.summary)); }
+      var exs = examples(r);
+      if (exs.length) {
+        box.appendChild(el('div', 'lt-label', 'Examples'));
+        exs.forEach(function (x) {
+          var fig = el('figure', 'lt-pk-ex is-' + x.tone);
+          fig.appendChild(el('figcaption', 'lt-pk-excap', x.label));
+          var pre = el('pre', 'lt-pk-code'); pre.appendChild(el('code', '', x.code));
+          fig.appendChild(pre);
+          box.appendChild(fig);
+        });
+      }
+      var refs = Object.keys(REFS).filter(function (k) { return r.refs && r.refs[k] && r.refs[k].length; });
+      if (refs.length) {
+        box.appendChild(el('div', 'lt-label', 'References'));
+        var dl = el('dl', 'lt-pk-dl');
+        refs.forEach(function (k) { dl.appendChild(el('dt', '', REFS[k])); dl.appendChild(el('dd', '', r.refs[k].join(', '))); });
+        box.appendChild(dl);
+      }
+      if (r.params && r.params.length) {
+        box.appendChild(el('div', 'lt-label', 'Parameters'));
+        var pl = el('dl', 'lt-pk-dl');
+        r.params.forEach(function (p) { pl.appendChild(el('dt', '', p.key || '?'));
+          var dflt = p['default'] != null ? String(p['default']) : '—', set = (o.params || {})[p.key];
+          pl.appendChild(el('dd', '', set != null && set !== dflt ? set + ' (default ' + dflt + ')' : dflt)); });
+        box.appendChild(pl);
+      }
+      if (r.tags && r.tags.length) {
+        box.appendChild(el('div', 'lt-label', 'Tags'));
+        var tg = el('div', 'lt-chips');
+        r.tags.forEach(function (t) { tg.appendChild(el('span', 'lt-pk-tag', t)); });
+        box.appendChild(tg);
+      }
+    }
 
     function openPicker(c, i) {
       var facets = { types: [], sevs: [], inProfile: false, hideDeprecated: true };
@@ -500,47 +614,7 @@
       function detail(r) {
         right.textContent = '';
         if (!r) { right.appendChild(el('div', 'lt-pk-none', 'Select a rule to see its details.')); return; }
-        right.appendChild(el('h3', 'lt-pk-dtitle', title(r)));
-        right.appendChild(el('div', 'lt-key', r.key));
-        var chips = el('div', 'lt-chips');
-        if (r.type) chips.appendChild(el('span', 'chip chip-info', TYPES[r.type] || r.type));
-        if (r.severity) chips.appendChild(el('span', 'chip ' + (/BLOCKER|CRITICAL/.test(r.severity) ? 'chip-bad' : 'chip-warn'), SEVS[r.severity] || r.severity));
-        chips.appendChild(r.in_profile ? el('span', 'chip chip-ok', 'Active in my config') : el('span', 'badge-default', 'Not in my config'));
-        if (r.deprecated) chips.appendChild(el('span', 'chip chip-warn', 'deprecated'));
-        if (fromSearch && r.confidence) chips.appendChild(chip(r.confidence));
-        right.appendChild(chips);
-        if (fromSearch && r.matched_terms && r.matched_terms.length) right.appendChild(el('div', 'lt-terms', 'Matched terms: ' + r.matched_terms.join(', ')));
-        if (r.summary) { right.appendChild(el('div', 'lt-label', 'Description')); right.appendChild(el('p', 'lt-pk-summary', r.summary)); }
-        var exs = examples(r);
-        if (exs.length) {
-          right.appendChild(el('div', 'lt-label', 'Examples'));
-          exs.forEach(function (x) {
-            var fig = el('figure', 'lt-pk-ex is-' + x.tone);
-            fig.appendChild(el('figcaption', 'lt-pk-excap', x.label));
-            var pre = el('pre', 'lt-pk-code'); pre.appendChild(el('code', '', x.code));
-            fig.appendChild(pre);
-            right.appendChild(fig);
-          });
-        }
-        var refs = Object.keys(REFS).filter(function (k) { return r.refs && r.refs[k] && r.refs[k].length; });
-        if (refs.length) {
-          right.appendChild(el('div', 'lt-label', 'References'));
-          var dl = el('dl', 'lt-pk-dl');
-          refs.forEach(function (k) { dl.appendChild(el('dt', '', REFS[k])); dl.appendChild(el('dd', '', r.refs[k].join(', '))); });
-          right.appendChild(dl);
-        }
-        if (r.params && r.params.length) {
-          right.appendChild(el('div', 'lt-label', 'Parameters'));
-          var pl = el('dl', 'lt-pk-dl');
-          r.params.forEach(function (p) { pl.appendChild(el('dt', '', p.key || '?')); pl.appendChild(el('dd', '', p['default'] != null ? String(p['default']) : '—')); });
-          right.appendChild(pl);
-        }
-        if (r.tags && r.tags.length) {
-          right.appendChild(el('div', 'lt-label', 'Tags'));
-          var tg = el('div', 'lt-chips');
-          r.tags.forEach(function (t) { tg.appendChild(el('span', 'lt-pk-tag', t)); });
-          right.appendChild(tg);
-        }
+        ruleDetail(right, r, { chips: [r.in_profile ? el('span', 'chip chip-ok', 'Active in my config') : el('span', 'badge-default', 'Not in my config')], search: fromSearch });
         var bar = el('div', 'lt-pk-actions');
         bar.appendChild(btn('btn-primary', r.key === c.pick ? 'Keep this rule' : 'Choose this rule', function () { choose(r); }));
         right.appendChild(bar);
@@ -585,7 +659,6 @@
     ta.setAttribute('aria-label', 'Your rules');
     ta.addEventListener('input', function () { state = Object.assign({}, state, { raw: ta.value }); });
     var go = btn('btn-primary', 'Find matches', function () {
-      if (!mayReplace()) return;
       stopMatch();
       var my = matchSeq;
       go.disabled = true;
@@ -593,14 +666,15 @@
         .then(function (rules) {
           if (rules && rules.rules) rules = rules.rules;
           if (my !== matchSeq) return; // a CSV was imported meanwhile
-          state = reduce(state, { type: 'split', raw: ta.value, rules: rules });
-          persist(); render();
+          var next = reduce(empty(), { type: 'split', raw: ta.value, rules: rules });
+          if (state.table || decided(state)) { leave(next); my = matchSeq; } // keep that work in its own save
+          else { state = next; persist(); render(); }
           state.cards.forEach(function (c, i) {
             search(i, c.mine, function (hits) { if (my === matchSeq) dispatch({ type: 'hits', i: i, hits: hits }); });
           });
         }).catch(fail).then(function () { go.disabled = false; });
     });
-    var cf = el('input'); cf.type = 'file'; cf.accept = '.csv,.tsv,.txt,text/csv'; cf.hidden = true; cf.title = 'Import a CSV file';
+    var cf = el('input'); cf.type = 'file'; cf.accept = '.csv,.tsv,.txt,.json,text/csv'; cf.hidden = true; cf.title = 'Import a CSV file';
     cf.onchange = function () { var f = cf.files[0]; cf.value = ''; if (f) importCsv(f).catch(fail); };
     var pbar = el('div', 'lt-pbar');
     [btn('', 'Import CSV…', function () { cf.click(); }), cf, go].forEach(function (x) { pbar.appendChild(x); });
@@ -608,18 +682,14 @@
 
     var bar = el('div', 'lt-bar');
     var xl = btn('', 'Export Excel', function () { exportXlsx().catch(fail); }); // always enabled
-    var xc = btn('', 'Export CSV', function () { download(state.table.name.replace(/\.[^.]*$/, '') + '-accord.csv', 'text/csv;charset=utf-8', buildCsv(state)); });
-    xc.title = 'The imported CSV with your choices added as columns';
-    var ex = btn('', 'Export session', function () { download('accord-linter-session.json', 'application/json', serialise(state)); });
-    var im = el('input'); im.type = 'file'; im.accept = 'application/json'; im.hidden = true; im.title = 'Import a session';
-    im.onchange = function () {
-      var f = im.files[0]; if (!f) return;
-      f.text().then(function (t) { t = parse(t); stopMatch(); wrap = null; dispatch({ type: 'load', state: t }); notify('Session imported'); }).catch(fail);
-      im.value = '';
-    };
-    var imb = btn('', 'Import session…', function () { im.click(); });
-    var rs = btn('btn-danger lt-end', 'Clear', function () { ta.value = ''; stopMatch(); wrap = null; dispatch({ type: 'reset' }); });
-    [xl, xc, ex, imb, im, rs].forEach(function (b) { bar.appendChild(b); });
+    var cmp = btn('btn-primary', 'Complete my config…', function () { openCompare(); });
+    cmp.title = 'Compare My linter with the current config, then export the result';
+    var rs = btn('lt-end', 'New list', function () { leave(empty()); ta.focus(); });
+    rs.title = 'Start an empty list; the current one stays in the saves';
+    var savedAs = el('span', 'lt-saved'); savedAs.setAttribute('role', 'status');
+    var merge = btn('', 'Merge a save…', function () { openSaves(true); });
+    merge.title = 'Reapply the choices of a save to this list, line by line';
+    [cmp, xl, btn('', 'Saves…', function () { openSaves(false); }), merge, savedAs, rs].forEach(function (b) { bar.appendChild(b); });
     top.appendChild(paste); top.appendChild(bar);
     host.textContent = '';
     [top, warnBox, listBox].forEach(function (x) { host.appendChild(x); });
@@ -630,12 +700,13 @@
     }
     function render() {
       if (doc.activeElement !== ta) ta.value = state.raw;
-      xc.hidden = !state.table;
+      cmp.disabled = merge.disabled = !state.cards.length;
       renderWarnings();
       rowEls = [];
       var left = wrap ? wrap.scrollLeft : 0, down = wrap ? wrap.scrollTop : 0; // read before the list is emptied
       listBox.textContent = ''; wrap = null;
       if (state.table) { renderTable(); wrap.scrollLeft = left; wrap.scrollTop = down; return; }
+      if (!state.cards.length) { offerSaves(); return; }
       state.cards.forEach(function (c, i) { listBox.appendChild(renderCard(c, i)); });
       if (state.cards.length) {
         var sc = el('div', 'card lt-sumcard');
@@ -651,9 +722,247 @@
         sc.appendChild(t); listBox.appendChild(sc);
       }
     }
+    // the page was closed, or the save left, before the proposals arrived
+    function resume() {
+      if (!state.cards.length || !state.cards.every(function (c) { return !c.hits.length && c.state === 'prop'; })) return;
+      if (state.table) { matching = true; render(); rematch(); return; }
+      var my = matchSeq;
+      state.cards.forEach(function (c, i) { search(i, c.mine, function (hits) { if (my === matchSeq) dispatch({ type: 'hits', i: i, hits: hits }); }); });
+    }
+
+    // ---- List of saves ----
+    function when(t) { return new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); }
+    function loadSave(m) {
+      return store.load(m.id).then(function (d) { leave(revive(d), m); notify('Loaded: ' + m.name); });
+    }
+    function mergeSave(m) {
+      return store.load(m.id).then(function (d) {
+        var from = revive(d), n = 0, lost = 0, over = 0;
+        from.cards.forEach(function (c, i) {
+          if (!(c.state === 'valid' || c.refused)) return;
+          var mine = state.cards[i];
+          if (!mine) { lost++; return; }
+          n++; if (mine.state === 'valid' || mine.refused) over++;
+        });
+        if (over && !root.confirm(over + ' line(s) already decided in this list will take the choice of “' + m.name + '”. Continue?')) return false;
+        dispatch({ type: 'merge', from: from });
+        notify(n + ' choice(s) reapplied line by line' + (lost ? ', ' + lost + ' left out: this list is shorter' : ''));
+        return true;
+      });
+    }
+    // box is filled with one row per save; after(): what to do once one was used
+    function saveRows(box, list, merging, after) {
+      box.textContent = '';
+      var shown = list.filter(function (m) { return !(merging && save && m.id === save.id); });
+      if (!shown.length) box.appendChild(el('div', 'lt-none', merging ? 'No other save to merge.' : 'No saves yet.'));
+      shown.forEach(function (m) {
+        var here = save && m.id === save.id;
+        var li = el('div', 'lt-sv' + (here ? ' is-here' : '')), text = el('div', 'lt-sv-text');
+        if (merging) text.appendChild(el('div', 'lt-sv-name', m.name));
+        else {
+          var name = el('input', 'lt-name lt-sv-name'); name.type = 'text'; name.value = m.name; name.title = 'Click to rename';
+          name.setAttribute('aria-label', 'Name of the save ' + m.name);
+          name.onchange = function () {
+            var v = name.value.trim(); if (!v) { name.value = m.name; return; }
+            if (save && m.id === save.id) save = Object.assign({}, save, { name: v });
+            m = Object.assign({}, m, { name: v });
+            store.put(m).then(showSaved).catch(fail);
+          };
+          text.appendChild(name);
+        }
+        text.appendChild(el('div', 'lt-sv-info', m.rules + ' rule(s), ' + m.decided + ' decided, ' + when(m.updated)));
+        li.appendChild(text);
+        if (here) li.appendChild(el('span', 'chip chip-ok', 'on screen'));
+        else {
+          li.appendChild(btn('btn-tinted lt-sm', merging ? 'Merge' : 'Load', function () {
+            (merging ? mergeSave(m) : loadSave(m)).then(function (ok) { if (ok !== false) after(); }).catch(fail);
+          }));
+          if (!merging) li.appendChild(btn('btn-danger lt-sm', 'Delete', function () {
+            if (!root.confirm('Delete the save “' + m.name + '” and its ' + m.decided + ' decision(s)? This cannot be undone.')) return;
+            store.remove(m.id).then(function () { li.remove(); }).catch(fail);
+          }));
+        }
+        box.appendChild(li);
+      });
+    }
+    function openSaves(merging) {
+      if (!store) { notify('This browser cannot keep saves.', 'bad'); return; }
+      flush().then(function () { return store.list(); }).then(function (list) {
+        var d = dialog('lt-saves', merging ? 'Merge a save' : 'Saves', merging
+          ? 'Its choices are reapplied to this list in the same order: line 1 on line 1, line 2 on line 2, even if the text changed.'
+          : 'Every list is saved by itself in this browser. Importing a CSV starts a new save.');
+        var box = el('div', 'lt-sv-list'); d.node.appendChild(box);
+        saveRows(box, list, merging, d.close);
+        d.show();
+      }).catch(fail);
+    }
+    // Nothing on screen: offer to take up an earlier list.
+    function offerSaves() {
+      if (!store) return;
+      store.list().then(function (list) {
+        if (state.cards.length || !list.length) return;
+        var box = el('div', 'lt-sv-list'), c = el('div', 'card');
+        c.appendChild(el('h3', '', 'Resume a save')); c.appendChild(box);
+        listBox.textContent = ''; listBox.appendChild(c);
+        saveRows(box, list, false, function () {});
+      }).catch(fail);
+    }
+
+    // Modal frame shared by the saves and the comparison.
+    function dialog(cls, name, lead) {
+      var dlg = el('dialog', 'lt-picker ' + cls); dlg.setAttribute('aria-label', name);
+      var head = el('div', 'lt-pk-head'), ht = el('div', 'lt-pk-htext');
+      ht.appendChild(el('h2', 'lt-pk-title', name)); ht.appendChild(el('div', 'lt-pk-mine', lead));
+      function close() { if (dlg.open) dlg.close(); dlg.remove(); }
+      var x = btn('lt-pk-close', '✕', close); x.setAttribute('aria-label', 'Close');
+      head.appendChild(ht); head.appendChild(x); dlg.appendChild(head);
+      dlg.addEventListener('close', close);
+      dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); }); // backdrop
+      return { node: dlg, close: close, show: function () { doc.body.appendChild(dlg); dlg.showModal(); } };
+    }
+
+    // ---- Comparison with the current config, then the resulting profile ----
+    function openCompare() {
+      if (!state.cards.length) { notify('My linter is empty: paste rules or import a CSV first.', 'bad'); return; }
+      Promise.all([loadCatalogue(), jfetch('/api/sonar/profile')]).then(function (got) { showCompare(compare(state, got[0], got[1]), got[1]); }).catch(fail);
+    }
+    function showCompare(all, profile) {
+      var only = null, mode = 'complete', sel = null, preview = null, seq = 0;
+      var left = state.cards.filter(function (c) { return c.state === 'prop' && picked(c); }).length;
+      var d = dialog('lt-compare', 'Complete my config', 'My linter compared with “' + profile.name + '” (' + profile.rules.length + ' rules).');
+      var tiles = el('div', 'lt-cp-tiles'), body = el('div', 'lt-pk-body'), side = el('div', 'lt-pk-left'), right = el('div', 'lt-pk-detail');
+      var lab = el('label', 'search lt-pk-search'), inp = el('input'); inp.type = 'search'; inp.placeholder = 'Filter rules';
+      inp.setAttribute('aria-label', 'Filter rules'); inp.oninput = paint;
+      lab.innerHTML = '<svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>'; lab.appendChild(inp);
+      var count = el('div', 'lt-pk-count'), list = el('div', 'lt-pk-list');
+      [lab, count, list].forEach(function (x) { side.appendChild(x); });
+      body.appendChild(side); body.appendChild(right);
+
+      Object.keys(STATUS).forEach(function (k) {
+        var s = STATUS[k], b = el('button', 'stat tone-' + s.tone); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+        b.appendChild(el('span', 'stat-n', String(all.filter(function (e) { return e.status === k; }).length)));
+        b.appendChild(el('span', 'stat-l', s.label)); b.appendChild(el('span', 'lt-cp-hint', s.hint));
+        b.onclick = function () {
+          only = only === k ? null : k;
+          Array.prototype.forEach.call(tiles.children, function (x) { x.classList.toggle('selected', x === b && !!only); x.setAttribute('aria-pressed', String(x === b && !!only)); });
+          paint();
+        };
+        tiles.appendChild(b);
+      });
+
+      function removed(e) { return preview && preview.dropped.filter(function (x) { return x.rule === e.key; })[0]; }
+      function statusChip(e) { return el('span', 'chip chip-' + STATUS[e.status].tone, STATUS[e.status].label); }
+      function levelSelect(e) {
+        var s = el('select', 'lt-cp-level'); s.setAttribute('aria-label', 'Level of ' + e.key);
+        var keep = el('option', '', SEVS[e.severity] + (e.status === 'added' ? ' (Sonar default)' : ' (my config)')); keep.value = ''; s.appendChild(keep);
+        Object.keys(SEVS).forEach(function (k) { var o = el('option', '', SEVS[k]); o.value = k; s.appendChild(o); });
+        s.value = (state.levels || {})[e.key] || '';
+        s.classList.toggle('is-set', !!s.value);
+        s.onchange = function () {
+          state = reduce(state, { type: 'level', key: e.key, level: s.value }); persist();
+          s.classList.toggle('is-set', !!s.value);
+        };
+        return s;
+      }
+      function paint() {
+        var q = inp.value.trim().toLowerCase();
+        var items = all.filter(function (e) {
+          return (!only || e.status === only) && (!q || [e.key, title(e.rule), e.rule.summary || ''].concat(e.mine).join(' ').toLowerCase().indexOf(q) >= 0);
+        });
+        count.textContent = items.length + ' rule(s)' + (left ? ' · ' + left + ' proposal(s) of My linter not validated, left out' : '');
+        var down = list.scrollTop;
+        list.textContent = '';
+        if (!items.length) list.appendChild(el('div', 'lt-pk-empty', 'No matching rule.'));
+        items.forEach(function (e) {
+          var out = removed(e) || mode === 'only' && e.status === 'missing';
+          var line = el('div', 'lt-cp-row tone-' + STATUS[e.status].tone + (out ? ' is-out' : '') + (e === sel ? ' is-sel' : ''));
+          var open = el('button', 'lt-cp-open'); open.type = 'button';
+          open.appendChild(el('span', 'lt-pk-rtitle', title(e.rule)));
+          var meta = el('span', 'lt-pk-rmeta');
+          meta.appendChild(el('span', 'lt-pk-rkey', e.key)); meta.appendChild(statusChip(e));
+          if (removed(e)) meta.appendChild(el('span', 'chip chip-bad', 'removed by a conflict'));
+          open.appendChild(meta);
+          if (e.rule.summary) open.appendChild(el('span', 'lt-cp-sum', e.rule.summary));
+          open.onclick = function () {
+            Array.prototype.forEach.call(list.children, function (x) { x.classList.toggle('is-sel', x === line); });
+            sel = e; detail();
+          };
+          line.appendChild(open); line.appendChild(levelSelect(e));
+          list.appendChild(line);
+        });
+        list.scrollTop = down;
+      }
+      function detail() {
+        right.textContent = '';
+        if (!sel) { right.appendChild(el('div', 'lt-pk-none', 'Click a rule to see everything about it.')); return; }
+        var extra = [], gone = removed(sel);
+        if (gone) extra.push(el('div', 'lt-terms', 'Left out of the result: ' + gone.reason));
+        if (sel.mine.length) {
+          extra.push(el('div', 'lt-label', sel.mine.length > 1 ? 'My rules' : 'My rule'));
+          sel.mine.forEach(function (m) { extra.push(el('p', 'lt-pk-summary', m)); });
+        }
+        ruleDetail(right, sel.rule, { chips: [statusChip(sel)], sections: extra, params: sel.params, severityName: 'Sonar default: ' });
+      }
+
+      var foot = el('div', 'lt-cp-foot'), modes = el('div', 'segmented'), result = el('span', 'lt-cp-result');
+      modes.setAttribute('role', 'group'); modes.setAttribute('aria-label', 'Content of the profile');
+      [['complete', 'My config + My linter'], ['only', 'My linter alone']].forEach(function (m) {
+        var b = el('button', '', m[1]); b.type = 'button'; b.setAttribute('aria-pressed', String(m[0] === mode));
+        b.onclick = function () {
+          mode = m[0];
+          Array.prototype.forEach.call(modes.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+          refreshResult();
+        };
+        modes.appendChild(b);
+      });
+      function build() {
+        return jfetch('/api/linter/profile', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: mode,
+          rules: all.filter(function (e) { return e.status !== 'missing'; }).map(function (e) { return e.key; }), levels: state.levels || {} }) });
+      }
+      function refreshResult() {
+        var my = ++seq;
+        build().then(function (r) {
+          if (my !== seq) return;
+          preview = r;
+          var tidy = r.dropped.filter(function (x) { return x.rule.indexOf(':') < 0; }).length;
+          result.textContent = 'Result: ' + r.rules + ' Sonar rules' + (tidy ? ', ' + tidy + ' clang-tidy check(s) removed by conflicts' : '') +
+            (r.unknown.length ? ', left out because unknown: ' + r.unknown.join(', ') : '');
+          paint(); detail();
+        }).catch(fail);
+      }
+      var use = btn('', 'Use as my config', function () {
+        build().then(function (r) { return root.accordUpload('sonar', r.sonar); }).then(d.close).catch(fail);
+      });
+      use.title = 'Load the result in Configurations: the analysis, the decisions and the exports then follow it';
+      foot.appendChild(modes); foot.appendChild(result);
+      [use,
+        btn('', '.clang-tidy', function () { build().then(function (r) { download('.clang-tidy', 'text/plain', r.tidy); }).catch(fail); }),
+        btn('btn-primary', 'Sonar profile', function () { build().then(function (r) { download('sonar-profile.xml', 'application/xml', r.sonar); }).catch(fail); })
+      ].forEach(function (b) { foot.appendChild(b); });
+      [tiles, body, foot].forEach(function (x) { d.node.appendChild(x); });
+      paint(); detail(); d.show(); refreshResult();
+    }
+    api.openCompare = function () { ready.then(openCompare); };
+
+    root.addEventListener('pagehide', flush);
+    doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden') flush(); });
     render();
-    // the page was closed before the proposals arrived
-    if (state.table && state.cards.every(function (c) { return !c.hits.length && c.state === 'prop'; })) { matching = true; render(); rematch(); }
+    ta.disabled = true; // until the last list is back, so that it cannot cover something just typed
+    ready = Saves.open().then(function (s) {
+      store = s;
+      var old = root.localStorage.getItem(KEY);
+      if (old) { // the only list of an earlier version becomes a save
+        var was = null; try { was = revive(JSON.parse(old)); } catch (e) { /* unreadable: nothing to keep */ }
+        if (was && was.cards.length) { leave(was); return flush().then(function () { if (!broken) root.localStorage.removeItem(KEY); }); }
+        root.localStorage.removeItem(KEY);
+      }
+      var id = root.localStorage.getItem(Saves.CURRENT);
+      return store.list().then(function (list) {
+        var m = list.filter(function (x) { return x.id === id; })[0];
+        if (m) return store.load(id).then(function (d) { leave(revive(d), m); });
+        render();
+      });
+    }).catch(unsaved).then(function () { ta.disabled = false; });
   }
   api.mount = mount;
 
@@ -661,7 +970,10 @@
   // across restarts, so the rows shown in this browser are sent right before the download.
   // Resolves with the number of rows exported.
   function exportXlsx() {
-    var body = buildPayload(live ? live() : restore(root.localStorage)), n = (body.rows || body).length;
+    return ready.then(sendXlsx);
+  }
+  function sendXlsx() {
+    var body = buildPayload(live ? live() : empty()), n = (body.rows || body).length;
     return root.fetch('/api/linter/rows', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) {
         if (!r.ok) return r.json().then(function (j) { throw new Error(j && j.erreur || r.statusText); });
@@ -683,7 +995,6 @@
 /* Self-test: `node linter.js --selftest` (no browser needed). */
 if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.main === module && process.argv.includes('--selftest')) {
   var assert = require('assert'), L = module.exports;
-  var mem = function () { var m = {}; return { getItem: function (k) { return k in m ? m[k] : null; }, setItem: function (k, v) { m[k] = String(v); } }; };
   var H = [{ key: 'cpp:S907', title_fr: 'goto', name: 'Goto', score: 1, confidence: 'forte', matched_terms: ['goto'], deprecated: false },
            { key: 'cpp:S1', title_fr: 'x', name: 'X', score: .2, confidence: 'faible', matched_terms: [], deprecated: false }];
   var s = L.reduce(L.empty(), { type: 'split', raw: 'a\nb\nc', rules: ['no goto', 'zzz', { text: 'third' }] });
@@ -702,13 +1013,32 @@ if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.m
   // export_enabled_with_unmatched: rows are built even when nothing matched
   var u = L.reduce(L.empty(), { type: 'split', rules: ['q'] });
   assert.strictEqual(L.buildRows(u).length, 1); assert.ok(L.warnings(u).length > 0);
-  // session_survives_reload
-  var st = mem(); L.save(s, st);
-  assert.deepStrictEqual(L.restore(st), L.parse(L.serialise(s)));
-  assert.deepStrictEqual(L.buildRows(L.restore(st)), L.buildRows(s));
-  assert.deepStrictEqual(L.restore(mem()), L.empty());
-  assert.throws(function () { L.parse('{"x":1}'); });
-  assert.deepStrictEqual(L.restore({ getItem: function () { return 'garbage'; } }), L.empty());
+  // a save gives back the list and the chosen levels
+  var copy = function (x) { return JSON.parse(JSON.stringify(x)); };
+  s = L.reduce(s, { type: 'level', key: 'cpp:S1', level: 'INFO' });
+  var back = L.revive(copy(L.snapshot(s)));
+  assert.deepStrictEqual(L.buildPayload(back), L.buildPayload(s));
+  assert.deepStrictEqual(back.levels, { 'cpp:S1': 'INFO' });
+  assert.strictEqual(L.buildPayload(s)[2].level, 'INFO');
+  assert.deepStrictEqual(L.reduce(s, { type: 'level', key: 'cpp:S1', level: '' }).levels, {});
+  assert.throws(function () { L.revive({ x: 1 }); });
+  // merge: same line, same choice, whatever the text; undecided lines and extra lines change nothing
+  var fresh = L.reduce(L.empty(), { type: 'split', rules: ['other', 'two', 'three'] });
+  fresh = L.reduce(fresh, { type: 'choose', i: 1, hit: H[0] });
+  var mg = L.reduce(fresh, { type: 'merge', from: s });
+  assert.deepStrictEqual(L.buildRows(mg).map(function (x) { return [x.mine, x.sonar, x.status]; }),
+    [['other', null, 'no equivalent'], ['two', 'cpp:S907', 'validated'], ['three', 'cpp:S1', 'validated']]);
+  assert.deepStrictEqual(mg.levels, { 'cpp:S1': 'INFO' });
+  assert.strictEqual(L.reduce(L.reduce(L.empty(), { type: 'split', rules: ['a'] }), { type: 'merge', from: s }).cards.length, 1);
+  // proposals arriving after a merge do not undo it
+  assert.deepStrictEqual(L.buildRows(L.reduce(mg, { type: 'matches', hits: [[H[0]], [], [H[0]]] })).map(function (x) { return x.sonar; }), [null, 'cpp:S907', 'cpp:S1']);
+  // comparison with the config, from My linter's point of view; proposals do not count
+  var two = L.reduce(L.empty(), { type: 'split', rules: ['a', 'b', 'c', 'd'] });
+  two = L.reduce(two, { type: 'choose', i: 0, hit: H[0] }); two = L.reduce(two, { type: 'choose', i: 1, hit: H[1] });
+  two = L.reduce(two, { type: 'choose', i: 2, hit: H[1] }); two = L.reduce(two, { type: 'hits', i: 3, hits: [{ key: 'cpp:S3' }] });
+  var cp = L.compare(two, [{ key: 'cpp:S907', severity: 'MINOR' }], { rules: [{ key: 'cpp:S10', severity: 'INFO', params: {} }, { key: 'cpp:S1', severity: 'BLOCKER', params: { max: '3' } }] });
+  assert.deepStrictEqual(cp.map(function (e) { return [e.key, e.status, e.severity, e.mine]; }),
+    [['cpp:S907', 'added', 'MINOR', ['a']], ['cpp:S1', 'present', 'BLOCKER', ['b', 'c']], ['cpp:S10', 'missing', 'INFO', []]]);
   // rule picker: catalogue join, facets, key order, chosen hit
   var CAT = [{ key: 'cpp:S907', type: 'CODE_SMELL', severity: 'MAJOR', in_profile: true, deprecated: false, summary: 'goto' },
              { key: 'cpp:S10', type: 'BUG', severity: 'BLOCKER', in_profile: false, deprecated: false },

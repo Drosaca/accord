@@ -12,12 +12,13 @@ time. It listens on `127.0.0.1` only, makes no network calls and never writes to
 
 ```sh
 cargo build --release
-./target/release/accord                 # opens the browser on a free port
-./target/release/accord --port 8080     # fixed port
+./target/release/accord                 # opens the browser on http://127.0.0.1:27182/
+./target/release/accord --port 8080     # another port
 ./target/release/accord --no-browser    # only print the address
 ```
 
-The address is printed on start, for example `http://127.0.0.1:41234/`. The browser is
+The address is printed on start. The browser keeps the My linter saves per address, port included, so
+keep the same port to find them again. If the default port is taken, Accord says so and uses a free one. The browser is
 opened with `xdg-open` (Linux), `open` (macOS) or `start` (Windows).
 
 Requirements: a Rust toolchain (edition 2021). Node.js is only needed to run the UI tests.
@@ -38,9 +39,17 @@ rule to see its own links and why they exist. A missing link means "not examined
 
 My linter also imports a **CSV** with any columns. Every column is used for the search by default;
 untick "Search" on the ones that do not help. Drag a column (or use the arrow keys on its handle) to
-move it, click its name to rename it, untick "Export" to leave it out of the Excel workbook. *Export CSV*
-returns every imported column under its original name, plus your choices. Importing a file always starts
-from zero.
+move it, click its name to rename it, untick "Export" to leave it out of the Excel workbook.
+
+**Saves.** The list on screen is saved by itself in the browser after every change. Importing a CSV
+starts a new save. *Saves…* lists them, to load, rename or delete one. *Merge a save…* reapplies the
+choices of a save to the current list in the same order (line 1 on line 1…), even if the text changed.
+
+**Complete my config…** compares My linter with the current Sonar profile. Each rule is *added* (green:
+in My linter only), *already present* (blue: in both) or *missing* (orange: in the config only); click one
+for its full description. Each rule has a level: without a choice, the level of the config wins, else
+Sonar's default. The result is the config plus My linter, or My linter alone. Export it as a Sonar profile
+and a `.clang-tidy`, or use it as the current config. Only validated rules count.
 
 The search in My linter accepts English and French queries.
 
