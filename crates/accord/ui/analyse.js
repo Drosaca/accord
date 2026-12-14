@@ -12,6 +12,11 @@ const card = (title, body, n) =>
   `<div class="card"><h3>${esc(title)}${n === undefined ? '' : ' ' + chip('info', n)}</h3>${body}</div>`;
 const pairKey = c => `${c.a}|${c.b}`;
 const CHOICES = [['sonar', 'keep Sonar'], ['tidy', 'keep clang-tidy'], ['option', 'apply the option'], ['both', 'keep both']];
+// "sonar" keeps the first rule of the pair, "tidy" the second one: two rules of the same tool are told apart by name
+const choiceLabel = (c, v) => {
+  const same = String(c.a).includes(':') === String(c.b).includes(':');
+  return same && v === 'sonar' ? 'keep ' + c.a : same && v === 'tidy' ? 'keep ' + c.b : (CHOICES.find(x => x[0] === v) || [0, v])[1];
+};
 const EXEC = { 'non testable': 'warn', "dépend d'un seuil": 'info' };
 const LIMIT = 8;
 
@@ -109,8 +114,8 @@ function renderDecisions(conflicts) {
     const k = c.pair || pairKey(c), cur = c.choice;
     const opts = c.fix_options && Object.keys(c.fix_options).length;
     const btns = CHOICES.filter(([v]) => v !== 'option' || opts)
-      .map(([v, t]) => `<button type="button" data-pair="${esc(k)}" data-choice="${v}" aria-pressed="${cur === v ? 'true' : 'false'}">${t}</button>`).join('');
-    const how = c.decision ? chip('ok', 'decided') : chip('info', 'default: ' + (CHOICES.find(x => x[0] === c.default_choice) || [0, c.default_choice])[1]);
+      .map(([v]) => `<button type="button" data-pair="${esc(k)}" data-choice="${v}" aria-pressed="${cur === v ? 'true' : 'false'}">${esc(choiceLabel(c, v))}</button>`).join('');
+    const how = c.decision ? chip('ok', 'decided') : chip('info', 'default: ' + choiceLabel(c, c.default_choice));
     const fix = opts ? `<p class="decision-opts">Options: ${esc(Object.entries(c.fix_options).map(([x, y]) => x + ' = ' + y).join(', '))}</p>` : '';
     return `<article class="card decision"><div class="decision-head"><div class="decision-title">${pairTitle(c.a, c.b)}</div>` +
       `<div class="row-chips">${chip('info', c.kind)}${how}</div></div><p class="decision-reason">${esc(c.reason)}</p>${fix}` +

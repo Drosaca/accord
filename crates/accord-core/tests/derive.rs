@@ -182,6 +182,24 @@ fn test_tidy_only_derivation_follows_the_enabled_checks() {
 }
 
 #[test]
+fn test_two_sonar_rules_both_stay_until_decided() {
+    let kb = kb();
+    let known = derive::sonar_conflicts(&kb);
+    assert!(known.iter().any(|c| c.pair == "cpp:S787|cpp:S1708"));
+    for c in &known {
+        let mut ws = derive::complete(Some(profile(&[&c.a, &c.b])), Some(tidy("-*")), &kb);
+        assert_eq!(ws.conflicts.iter().find(|x| x.pair == c.pair).unwrap().default_choice, "both", "{}", c.pair);
+        for (choice, a, b) in [(None, true, true), (Some("sonar"), true, false), (Some("tidy"), false, true), (Some("both"), true, true)] {
+            if let Some(v) = choice {
+                ws.decisions.push(Decision { pair: c.pair.clone(), choice: v.into() });
+            }
+            let r = derive::resolve(&ws);
+            assert_eq!((r.sonar.contains(&c.a), r.sonar.contains(&c.b)), (a, b), "{} {choice:?}", c.pair);
+        }
+    }
+}
+
+#[test]
 fn test_derived_sonar_still_leads_the_conflicts() {
     let kb = kb();
     // a tidy that conflicts with a Sonar rule the derivation brings: Sonar leads by default

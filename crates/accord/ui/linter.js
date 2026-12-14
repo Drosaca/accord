@@ -124,12 +124,30 @@
   // Lines the user decided on.
   function decided(s) { return s.cards.filter(function (c) { return c.state === 'valid' || c.refused; }).length; }
 
-  function warnings(s) {
+  // Conflicts inside the list: per line, [{ key, lines, reason }] for each Sonar rule of other lines that
+  // conflicts with its own. clashes: [{ a, b, reason }], the known conflicts between two Sonar rules.
+  function conflicts(s, clashes) {
+    var key = s.cards.map(function (c) { var h = c.state !== 'none' && picked(c); return h ? h.key : null; });
+    return key.map(function (k) {
+      if (!k) return [];
+      return (clashes || []).map(function (x) {
+        var other = x.a === k ? x.b : x.b === k ? x.a : null, lines = [];
+        if (other) key.forEach(function (o, i) { if (o === other) lines.push(i); });
+        return { key: other, lines: lines, reason: x.reason };
+      }).filter(function (x) { return x.lines.length; });
+    });
+  }
+
+  function warnings(s, clashes) {
     var rows = buildRows(s), w = [];
     var n = rows.filter(function (r) { return r.sonar === null; }).length;
     var p = rows.filter(function (r) { return r.status === LABEL.prop; }).length;
     var dep = s.cards.filter(function (c) { var h = picked(c); return h && h.deprecated; }).length;
     var low = rows.filter(function (r) { return r.sonar && r.confidence === CONF.faible; }).length;
+    var bad = {};
+    conflicts(s, clashes).forEach(function (l, i) { l.forEach(function (x) { bad[[picked(s.cards[i]).key, x.key].sort().join()] = 1; }); });
+    bad = Object.keys(bad).length;
+    if (bad) w.push(bad + ' conflict(s) between Sonar rules');
     if (n) w.push(n + ' rule(s) with no equivalent');
     if (p) w.push(p + ' proposal(s) not validated');
     if (low) w.push(low + ' low-confidence match(es)');
@@ -232,13 +250,14 @@
 
   var api = { reduce: reduce, buildRows: buildRows, warnings: warnings, snapshot: snapshot, revive: revive, empty: empty, compare: compare,
     joinHits: joinHits, filterRules: filterRules, sortByKey: sortByKey, toHit: toHit, examples: examples,
-    buildPayload: buildPayload, decided: decided };
+    buildPayload: buildPayload, decided: decided, conflicts: conflicts };
 
   // ---- DOM (browser only) ----
   var live = null; // current state of the mounted panel
   var ready = Promise.resolve(); // settled once the last save is back
   function mount(host) {
     var doc = root.document, state = empty();
+    var clashes = [], marks = []; // known conflicts between Sonar rules, and those of each line
     live = function () { return state; };
     function el(tag, cls, text) { var e = doc.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
     function btn(cls, text, fn) { var b = el('button', 'btn ' + cls, text); b.type = 'button'; if (fn) b.onclick = fn; return b; }
@@ -285,7 +304,11 @@
     }
     function dispatch(a) {
       state = reduce(state, a); persist();
-      if (state.table && a.i != null && rowEls[a.i]) renderRow(a.i); else render();
+      if (!state.table || a.i == null || !rowEls[a.i]) { render(); return; }
+      var was = marks; marks = conflicts(state, clashes);
+      renderRow(a.i);
+      // the choice may start or end a conflict on other lines
+      marks.forEach(function (m, i) { if (i !== a.i && JSON.stringify(m) !== JSON.stringify(was[i])) renderRow(i); });
     }
     function download(name, type, text) {
       var a = doc.createElement('a'), url = URL.createObjectURL(new root.Blob([text], { type: type }));
@@ -306,7 +329,7 @@
     function title(h) { return (h.name || h.title_fr || h.key); }
 
     // Proposal of a rule: title, key, chips, matched terms.
-    function proposal(c) {
+    function proposal(c, i) {
       var h = picked(c), p = el('div', 'lt-prop');
       if (h && c.state !== 'none') {
         p.appendChild(el('div', 'lt-title', title(h)));
@@ -315,7 +338,14 @@
         chips.appendChild(chip(h.confidence));
         chips.appendChild(el('span', 'chip ' + (c.state === 'valid' ? 'chip-ok' : 'chip-info'), c.state === 'valid' ? LABEL.valid : LABEL.prop));
         if (h.deprecated) chips.appendChild(el('span', 'chip chip-warn', 'deprecated'));
+        (marks[i] || []).forEach(function (m) {
+          var b = el('span', 'chip chip-bad', 'conflicts with ' + m.key); b.title = m.reason; chips.appendChild(b);
+        });
         p.appendChild(chips);
+        (marks[i] || []).forEach(function (m) {
+          p.appendChild(el('div', 'lt-terms', m.key + ' is the rule of: ' + m.lines.slice(0, 3).map(function (l) { return '“' + state.cards[l].mine + '” (rule ' + (l + 1) + ')'; }).join(', ') +
+            (m.lines.length > 3 ? '… ' + (m.lines.length - 3) + ' more' : '')));
+        });
         if (h.matched_terms && h.matched_terms.length) p.appendChild(el('div', 'lt-terms', 'Matched terms: ' + h.matched_terms.join(', ')));
       } else if (matching && c.state !== 'none') {
         p.appendChild(el('div', 'lt-none', 'Searching…'));
@@ -340,7 +370,7 @@
       left.appendChild(el('div', 'lt-label', 'My rule'));
       left.appendChild(el('div', 'lt-mine', c.mine));
       right.appendChild(el('div', 'lt-label', 'Proposal'));
-      right.appendChild(proposal(c));
+      right.appendChild(proposal(c, i));
       cols.appendChild(left); cols.appendChild(right); d.appendChild(cols);
       d.appendChild(actions(c, i));
       d.addEventListener('keydown', function (e) {
@@ -357,7 +387,7 @@
       var c = state.cards[i], cells = Csv.rows(state.table)[i];
       var tr = el('tr', c.state === 'valid' ? 'lt-done' : '');
       state.table.cols.forEach(function (col) { tr.appendChild(el('td', 'lt-cell' + (col.keep ? '' : ' lt-off'), cells[col.src])); });
-      var td = el('td', 'lt-pcell'); td.appendChild(proposal(c)); td.appendChild(actions(c, i));
+      var td = el('td', 'lt-pcell'); td.appendChild(proposal(c, i)); td.appendChild(actions(c, i));
       tr.appendChild(td);
       return tr;
     }
@@ -444,6 +474,7 @@
       var info = el('div', 'lt-tinfo');
       info.appendChild(el('strong', '', t.name));
       info.appendChild(el('span', '', state.cards.length + ' rule(s), ' + t.cols.length + ' column(s)'));
+      if (t.skipped) info.appendChild(el('span', '', 'Title left out: ' + t.skipped.join(' / ')));
       var hl = el('label', 'lt-check'), hb = el('input'); hb.type = 'checkbox'; hb.checked = t.header; hb.disabled = t.records.length < 2;
       hb.onchange = function () { stopMatch(); dispatch({ type: 'header', on: hb.checked }); rematch(); };
       hl.appendChild(hb); hl.appendChild(doc.createTextNode('First line holds the column names'));
@@ -696,9 +727,10 @@
 
     function renderWarnings() {
       warnBox.textContent = '';
-      if (!matching) warnings(state).forEach(function (t) { warnBox.appendChild(el('span', 'chip chip-warn', t)); });
+      if (!matching) warnings(state, clashes).forEach(function (t) { warnBox.appendChild(el('span', 'chip chip-warn', t)); });
     }
     function render() {
+      marks = conflicts(state, clashes);
       if (doc.activeElement !== ta) ta.value = state.raw;
       cmp.disabled = merge.disabled = !state.cards.length;
       renderWarnings();
@@ -851,6 +883,10 @@
       });
 
       function removed(e) { return preview && preview.dropped.filter(function (x) { return x.rule === e.key; })[0]; }
+      function rivals(e) {
+        return (preview ? preview.conflicts : []).filter(function (x) { return x.a === e.key || x.b === e.key; })
+          .map(function (x) { return { key: x.a === e.key ? x.b : x.a, reason: x.reason, decided: x.decided }; });
+      }
       function statusChip(e) { return el('span', 'chip chip-' + STATUS[e.status].tone, STATUS[e.status].label); }
       function levelSelect(e) {
         var s = el('select', 'lt-cp-level'); s.setAttribute('aria-label', 'Level of ' + e.key);
@@ -881,6 +917,7 @@
           var meta = el('span', 'lt-pk-rmeta');
           meta.appendChild(el('span', 'lt-pk-rkey', e.key)); meta.appendChild(statusChip(e));
           if (removed(e)) meta.appendChild(el('span', 'chip chip-bad', 'removed by a conflict'));
+          rivals(e).forEach(function (x) { meta.appendChild(el('span', 'chip chip-bad', 'conflicts with ' + x.key)); });
           open.appendChild(meta);
           if (e.rule.summary) open.appendChild(el('span', 'lt-cp-sum', e.rule.summary));
           open.onclick = function () {
@@ -897,6 +934,9 @@
         if (!sel) { right.appendChild(el('div', 'lt-pk-none', 'Click a rule to see everything about it.')); return; }
         var extra = [], gone = removed(sel);
         if (gone) extra.push(el('div', 'lt-terms', 'Left out of the result: ' + gone.reason));
+        rivals(sel).forEach(function (x) {
+          extra.push(el('div', 'lt-terms', 'Conflicts with ' + x.key + ': ' + x.reason + (x.decided ? '. You chose to keep both.' : '. Both are in the result; to keep only one, click “Use as my config”, then choose in Decisions.')));
+        });
         if (sel.mine.length) {
           extra.push(el('div', 'lt-label', sel.mine.length > 1 ? 'My rules' : 'My rule'));
           sel.mine.forEach(function (m) { extra.push(el('p', 'lt-pk-summary', m)); });
@@ -925,7 +965,9 @@
           if (my !== seq) return;
           preview = r;
           var tidy = r.dropped.filter(function (x) { return x.rule.indexOf(':') < 0; }).length;
-          result.textContent = 'Result: ' + r.rules + ' Sonar rules' + (tidy ? ', ' + tidy + ' clang-tidy check(s) removed by conflicts' : '') +
+          var gone = r.dropped.length - tidy, open = r.conflicts.filter(function (x) { return !x.decided; }).length;
+          result.textContent = 'Result: ' + r.rules + ' Sonar rules' + (gone ? ', ' + gone + ' Sonar rule(s) removed by your decisions' : '') +
+            (open ? ', ' + open + ' conflict(s) between Sonar rules left to decide' : '') + (tidy ? ', ' + tidy + ' clang-tidy check(s) removed by conflicts' : '') +
             (r.unknown.length ? ', left out because unknown: ' + r.unknown.join(', ') : '');
           paint(); detail();
         }).catch(fail);
@@ -944,6 +986,7 @@
     }
     api.openCompare = function () { ready.then(openCompare); };
 
+    jfetch('/api/sonar/conflicts').then(function (l) { clashes = l; render(); }).catch(fail);
     root.addEventListener('pagehide', flush);
     doc.addEventListener('visibilitychange', function () { if (doc.visibilityState === 'hidden') flush(); });
     render();
@@ -1060,5 +1103,13 @@ if (typeof require !== 'undefined' && typeof module !== 'undefined' && require.m
   var E = L.examples({ examples: [{ kind: 'noncompliant', code: 'int x;\n\n' }, { kind: 'compliant', code: 'int y = 0;' }, { kind: 'x', code: '' }] });
   assert.deepStrictEqual(E, [{ label: 'Noncompliant', tone: 'bad', code: 'int x;' }, { label: 'Compliant', tone: 'ok', code: 'int y = 0;' }]);
   assert.deepStrictEqual(L.examples({}), []);
+  // conflicts between Sonar rules: both lines say so, until one of them changes
+  var CL = [{ a: 'cpp:S907', b: 'cpp:S1', reason: 'why' }];
+  var cf = L.reduce(L.empty(), { type: 'split', rules: ['a', 'b', 'c'] });
+  cf = L.reduce(cf, { type: 'choose', i: 0, hit: H[0] }); cf = L.reduce(cf, { type: 'choose', i: 2, hit: H[1] });
+  assert.deepStrictEqual(L.conflicts(cf, CL), [[{ key: 'cpp:S1', lines: [2], reason: 'why' }], [], [{ key: 'cpp:S907', lines: [0], reason: 'why' }]]);
+  assert.ok(L.warnings(cf, CL).indexOf('1 conflict(s) between Sonar rules') >= 0);
+  cf = L.reduce(cf, { type: 'none', i: 2 });
+  assert.deepStrictEqual(L.conflicts(cf, CL), [[], [], []]);
   console.log('linter selftest ok');
 }

@@ -47,9 +47,13 @@
     [';', ',', '\t', '|'].forEach(function (d) {
       var recs;
       try { recs = parse(text, d, 50); } catch (e) { broken = e; return; }
-      var n = recs.length ? recs[0].length : 0;
-      if (n < 2) return;
+      var from = recs.findIndex(function (r) { return r.length > 1; }); // a title may stand above the table
+      if (from < 0) return;
+      recs = recs.slice(from);
+      var n = recs[0].length;
       var same = recs.filter(function (r) { return r.length === n; }).length / recs.length;
+      // Under a lone first line, sentences and code look like cells too: "no goto, please", "f(a,b)", "int x;".
+      if (from && (same < 0.8 || d === ',' && n < 3 || recs[0].some(function (c) { return !c || /^\s/.test(c); }))) return;
       var score = same * 100 + Math.min(n, 50) / 100; // consistency first, then the number of columns
       if (same >= 0.5 && score > bestScore) { best = d; bestScore = score; }
     });
@@ -57,7 +61,17 @@
     return best;
   }
 
-  // File content -> { delim, records }, every record with the same number of cells.
+  // Title lines above the column names: a text alone on its line, then a line with several cells.
+  function titles(records, width) {
+    var n = 0;
+    function filled(r) { return r.filter(function (c) { return c.trim() !== ''; }).length; }
+    // "Title;;" as spreadsheets write it. With two columns, "Name;" may as well be a header with one name missing.
+    function alone(r) { return r.length === 1 || width > 2 && r[0].trim() !== '' && filled(r) === 1; }
+    while (n < records.length && alone(records[n])) n++;
+    return width > 1 && n < records.length && filled(records[n]) > 1 ? n : 0;
+  }
+
+  // File content -> { delim, records, skipped? (title lines) }, every record with the same number of cells.
   function read(bytes) {
     var text = decode(bytes).replace(/^﻿/, '');
     var sep = /^sep=(.)\r?\n/i.exec(text); // hint line understood by Excel
@@ -66,17 +80,21 @@
     var records = parse(text, delim);
     if (!records.length) throw new Error('The CSV file is empty.');
     var width = records.reduce(function (n, r) { return Math.max(n, r.length); }, 0);
+    var above = records.splice(0, titles(records, width));
     records.forEach(function (r) { while (r.length < width) r.push(''); });
-    return { delim: delim, records: records };
+    var out = { delim: delim, records: records };
+    if (above.length) out.skipped = above.map(function (r) { return r[0].trim(); });
+    return out;
   }
 
   // ---- Table: the file as read, plus how its columns are shown ----
-  // { name, delim, header, records, cols: [{ src, label, search, keep }] }, cols in display order.
+  // { name, delim, header, records, cols: [{ src, label, search, keep }], skipped? }, cols in display order.
   function label(records, header, src) { return (header && records[0][src].trim()) || 'Column ' + (src + 1); }
   function isAdded(t, src) { return t.header && ADDED.indexOf(t.records[0][src].trim()) >= 0; }
 
   function table(name, file) {
     var t = { name: name, delim: file.delim, header: file.records.length > 1, records: file.records, cols: [] };
+    if (file.skipped) t.skipped = file.skipped;
     t.cols = file.records[0].map(function (_, src) {
       // the answers of an earlier export must not steer the new search
       return { src: src, label: label(t.records, t.header, src), search: !isAdded(t, src), keep: true };
@@ -136,9 +154,11 @@
     var seen = {};
     var cols = o.cols.filter(function (c) { var ok = c && c.src >= 0 && c.src < width && c.src % 1 === 0 && !seen[c.src]; if (ok) seen[c.src] = 1; return ok; });
     if (cols.length !== width) return null;
-    return { name: String(o.name || ''), delim: typeof o.delim === 'string' && o.delim ? o.delim[0] : null, header: !!o.header,
+    var t = { name: String(o.name || ''), delim: typeof o.delim === 'string' && o.delim ? o.delim[0] : null, header: !!o.header,
       records: o.records.map(function (r) { return r.map(String); }),
       cols: cols.map(function (c) { return { src: c.src, label: String(c.label || ''), search: !!c.search, keep: !!c.keep }; }) };
+    if (Array.isArray(o.skipped)) t.skipped = o.skipped.map(String);
+    return t;
   }
 
   var api = { ADDED: ADDED, decode: decode, parse: parse, detect: detect, read: read, table: table, rows: rows,
