@@ -12,6 +12,8 @@ const APP_CSS: &str = include_str!("../ui/app.css");
 const LINTER_CSS: &str = include_str!("../ui/linter.css");
 const ANALYSE_JS: &str = include_str!("../ui/analyse.js");
 const CSV_JS: &str = include_str!("../ui/csv.js");
+const DATA_JS: &str = include_str!("../ui/data.js");
+const DATA_CSS: &str = include_str!("../ui/data.css");
 const LINTER_JS: &str = include_str!("../ui/linter.js");
 
 fn asset(ct: &'static str, body: &'static str) -> impl IntoResponse {
@@ -27,6 +29,8 @@ fn app(state: api::AppState) -> Router {
         .route("/linter.css", get(|| async { asset("text/css; charset=utf-8", LINTER_CSS) }))
         .route("/analyse.js", get(|| async { asset("text/javascript; charset=utf-8", ANALYSE_JS) }))
         .route("/csv.js", get(|| async { asset("text/javascript; charset=utf-8", CSV_JS) }))
+        .route("/data.js", get(|| async { asset("text/javascript; charset=utf-8", DATA_JS) }))
+        .route("/data.css", get(|| async { asset("text/css; charset=utf-8", DATA_CSS) }))
         .route("/linter.js", get(|| async { asset("text/javascript; charset=utf-8", LINTER_JS) }))
         .merge(api::router(state))
         .layer(axum::middleware::from_fn(api::local_only))

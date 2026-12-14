@@ -2,7 +2,7 @@
 #![allow(dead_code)]
 
 use accord_core::config::{SonarMeta, TidyMeta};
-use accord_core::{analysis, config, derive, search, xlsx, Decision, Kb, LinterRow, LinterTable, Origin, SonarProfile, TidyConfig};
+use accord_core::{analysis, config, derive, links, search, xlsx, Decision, Kb, LinterRow, LinterTable, Origin, SonarProfile, TidyConfig};
 use axum::body::Bytes;
 use axum::extract::{DefaultBodyLimit, Query, State};
 use axum::http::{header, StatusCode};
@@ -101,6 +101,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/linter/match", post(linter_match).layer(DefaultBodyLimit::max(TABLE_LIMIT)))
         .route("/api/sonar/rules", get(sonar_rules))
         .route("/api/linter/rows", put(linter_rows).layer(DefaultBodyLimit::max(TABLE_LIMIT)))
+        .route("/api/links", get(get_links))
         .route("/api/export/clang-tidy", get(export_tidy))
         .route("/api/export/sonar", get(export_sonar))
         .route("/api/export/xlsx", get(export_xlsx))
@@ -332,6 +333,34 @@ async fn sonar_rules(State(st): State<AppState>) -> Json<Value> {
         })
         .collect();
     Json(Value::Array(out))
+}
+
+/// Every known link between rules, for the Data panel. `active`: the rule is enabled in the current config.
+/// `coverage` says how many pairs were examined, so that a missing link is not read as "no conflict".
+async fn get_links(State(st): State<AppState>) -> Json<Value> {
+    let kb = &st.0.kb;
+    let ws = st.workspace();
+    let tidy: std::collections::HashSet<&str> = ws.tidy_enabled.iter().map(|t| t.as_str()).collect();
+    let all = links::links(kb);
+    let nodes: Vec<Value> = links::nodes(kb, &all)
+        .into_iter()
+        .map(|n| {
+            let active = if n.sonar { ws.sonar.rules.contains_key(&n.key) } else { tidy.contains(n.key.as_str()) };
+            json!({"key": n.key, "title": n.title, "sonar": n.sonar, "group": n.group, "active": active})
+        })
+        .collect();
+    let c = &kb.coverage;
+    let pair = |done: &Value, total: &Value| json!({"examined": done, "possible": total});
+    Json(json!({
+        "nodes": nodes,
+        "links": all,
+        "totals": {"sonar": kb.sonar_rules_ui.len(), "tidy": kb.tidy_checks_ui.len()},
+        "coverage": {
+            "cross": pair(&c["paires_croisees_examinees"], &c["paires_croisees_total"]),
+            "sonar": pair(&c["paires_meme_outil_examinees"]["sonar-sonar"], &c["paires_meme_outil_total"]["sonar-sonar"]),
+            "tidy": pair(&c["paires_meme_outil_examinees"]["tidy-tidy"], &c["paires_meme_outil_total"]["tidy-tidy"]),
+        },
+    }))
 }
 
 #[derive(Deserialize)]

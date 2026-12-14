@@ -1,0 +1,81 @@
+/* Data panel. Three hues only (distinct for colour-blind readers), the dash tells the kinds of a family apart. */
+:root { --l-overlap: #257de0; --l-fight: #f47230; --l-name: #00b894; --l-weak: #8e8e93; }
+@media (prefers-color-scheme: dark) { :root { --l-overlap: #338ced; --l-fight: #e76624; --l-name: #00a888; --l-weak: #7c7c82; } }
+.content:has(#data:not([hidden])) { max-width: 1400px; }
+#data .dl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+#data .dl-bar .segmented { margin: 0; }
+#data .dl-bar .search { margin-left: auto; }
+#data .dl-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+#data .dl-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; color: var(--muted); font-size: 13px; }
+#data .dl-line strong { color: var(--text); }
+#data .dl-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+#data .dl-check input { margin: 0; accent-color: var(--accent); }
+.dl-leg { display: inline-flex; align-items: center; gap: 7px; font: inherit; font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.dl-leg:hover { background: var(--hover); }
+.dl-leg[aria-pressed="false"] { color: var(--muted); background: transparent; text-decoration: line-through; }
+.dl-leg[aria-pressed="false"] .dl-key { opacity: .35; }
+.dl-n { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* one style per kind, shared by lines (stroke) and keys (border) */
+.k-conflict, .k-contradicts { --k: var(--l-fight); }
+.k-exact, .k-partial, .k-related { --k: var(--l-overlap); }
+.k-param, .k-alias, .k-former { --k: var(--l-name); }
+.k-tested, .k-shared, .k-refused { --k: var(--l-weak); }
+.dl-link { fill: none; stroke: var(--k); stroke-width: 1.4; stroke-opacity: .5; }
+.dl-link.k-conflict, .dl-link.k-contradicts { stroke-width: 2.4; stroke-opacity: .95; }
+.dl-link.k-exact { stroke-width: 3.5; stroke-opacity: 1; }
+.dl-link.k-param { stroke-width: 2; stroke-opacity: .9; }
+.dl-link.k-alias, .dl-link.k-former { stroke-opacity: .75; }
+.dl-link.k-contradicts, .dl-link.k-related, .dl-link.k-former, .dl-link.k-shared { stroke-dasharray: 6 4; }
+.dl-link.k-refused { stroke-dasharray: 1.5 4; }
+.dl-link.k-shared, .dl-link.k-related { stroke-opacity: .35; }
+.dl-key { flex: none; display: inline-block; width: 20px; height: 0; border-top: 2.5px solid var(--k); }
+.dl-key.k-exact { border-top-width: 4.5px; }
+.dl-key.k-contradicts, .dl-key.k-related, .dl-key.k-former, .dl-key.k-shared { border-top-style: dashed; }
+.dl-key.k-refused { border-top-style: dotted; }
+
+/* wheel */
+#data .dl-stage { padding: 12px; }
+.dl-wheel { display: block; width: 100%; max-height: 86vh; }
+.dl-hit { fill: none; stroke: transparent; stroke-width: 10; }
+.dl-dot { fill: var(--surface); stroke: var(--text); stroke-width: 1.1; }
+.dl-dot.is-on { fill: var(--text); }
+.dl-band { fill: none; stroke: var(--muted); stroke-opacity: .45; stroke-width: 4; }
+.dl-name { font: 11px var(--mono); fill: var(--text); dominant-baseline: central; }
+.dl-group { font-size: 14px; fill: var(--text); dominant-baseline: central; }
+.dl-group tspan { fill: var(--muted); }
+.dl-side { font-size: 18px; font-weight: 700; fill: var(--text); }
+.dl-wheel .dl-link, .dl-wheel .dl-dot, .dl-wheel .dl-name { transition: opacity .12s; }
+.dl-wheel.has-hot .dl-link:not(.is-hot) { opacity: .08; }
+.dl-wheel.has-hot .dl-dot:not(.is-hot), .dl-wheel.has-hot .dl-name:not(.is-hot) { opacity: .25; }
+.dl-wheel .dl-link.is-hot { stroke-opacity: 1; stroke-width: 2.6; }
+.dl-tip { position: fixed; z-index: 90; max-width: 380px; pointer-events: none; padding: 10px 14px; border-radius: 12px; background: var(--surface); color: var(--text); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: 13px; line-height: 1.4; }
+.dl-tkey { font-family: var(--mono); font-weight: 600; overflow-wrap: anywhere; }
+.dl-tsub { color: var(--muted); font-size: 12px; }
+.dl-trow { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+
+/* around one rule */
+#data .dl-around { overflow-x: auto; }
+.dl-heads { display: flex; justify-content: space-between; min-width: 860px; margin-bottom: 10px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.dl-flow { display: grid; grid-template-columns: minmax(230px, 1fr) 120px minmax(160px, 260px) 120px minmax(230px, 1fr); align-items: center; min-width: 860px; }
+.dl-wires { display: block; }
+.dl-flow .dl-link { stroke-width: 2.2; stroke-opacity: .9; }
+.dl-flow .dl-link.k-exact { stroke-width: 4; }
+.dl-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dl-card { height: 76px; display: flex; flex-direction: column; justify-content: center; gap: 2px; text-align: left; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 6px 12px; cursor: pointer; overflow: hidden; }
+.dl-card:hover { background: var(--hover); border-color: var(--accent); }
+.dl-ckey { font-family: var(--mono); font-size: 12.5px; font-weight: 600; }
+.dl-card .dl-ckey, .dl-ctitle { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dl-ctitle { font-size: 12.5px; color: var(--muted); }
+.dl-me { align-self: center; max-height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 4px; text-align: center; padding: 14px; border-radius: 14px; border: 2px solid var(--text); overflow-wrap: anywhere; font-size: 14px; line-height: 1.35; }
+.dl-mgroup { color: var(--muted); font-size: 12px; }
+.dl-tags { display: flex; gap: 4px 10px; overflow: hidden; }
+.dl-tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+
+/* table */
+#data .dl-table { overflow-x: auto; padding: 8px 12px; }
+.dl-table .dl-tags { flex-direction: column; }
+.dl-table td { min-width: 170px; }
+.dl-ref { font-family: var(--mono); font-size: 12.5px; font-weight: 600; text-align: left; border: 0; background: transparent; color: var(--accent); padding: 0; cursor: pointer; overflow-wrap: anywhere; }
+.dl-ttitle, .dl-why { font-size: 13px; color: var(--muted); }
+.dl-more { margin: 12px auto 6px; display: block; }
