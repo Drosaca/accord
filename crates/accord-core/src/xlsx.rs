@@ -261,7 +261,10 @@ pub fn linter_table(rows: &[LinterRow], table: Option<&LinterTable>, profile: Op
                 (r.sonar.clone().unwrap_or_else(|| "—".into()), mono()),
                 (ui.map(|u| u.name.clone()).unwrap_or_default(), plain()),
                 (ui.map(|u| type_label(&u.kind).to_string()).unwrap_or_default(), plain()),
-                (ui.map(|u| severity_label(&u.severity).to_string()).unwrap_or_default(), plain()),
+                (
+                    if !r.severity.is_empty() { severity_label(&r.severity) } else { ui.map(|u| severity_label(&u.severity)).unwrap_or_default() }.to_string(),
+                    plain(),
+                ),
                 (
                     r.status.clone(),
                     cell().set_background_color(sbg).set_font_color(sfg).set_bold().set_align(FormatAlign::Center),

@@ -11,7 +11,7 @@ use axum::routing::{get, post, put};
 use axum::{Json, Router};
 use serde::Deserialize;
 use serde_json::{json, Value};
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 
 #[derive(Default)]
@@ -100,6 +100,8 @@ pub fn router(state: AppState) -> Router {
         .route("/api/linter/search", get(linter_search))
         .route("/api/linter/match", post(linter_match).layer(DefaultBodyLimit::max(TABLE_LIMIT)))
         .route("/api/sonar/rules", get(sonar_rules))
+        .route("/api/sonar/profile", get(sonar_profile))
+        .route("/api/linter/profile", post(linter_profile))
         .route("/api/linter/rows", put(linter_rows).layer(DefaultBodyLimit::max(TABLE_LIMIT)))
         .route("/api/links", get(get_links))
         .route("/api/export/clang-tidy", get(export_tidy))
@@ -376,6 +378,9 @@ struct RowIn {
     note: String,
     #[serde(default)]
     cells: Vec<String>,
+    /// Severity chosen by the user for the Sonar rule; empty: the one of the config.
+    #[serde(default)]
+    level: String,
 }
 
 /// Either the rows alone (pasted rules) or the rows of an imported table with its kept columns.
@@ -384,6 +389,78 @@ struct RowIn {
 enum RowsIn {
     Rows(Vec<RowIn>),
     Table { columns: Vec<String>, rows: Vec<RowIn> },
+}
+
+/// The rules of the current Sonar profile, with the severity the export gives them.
+async fn sonar_profile(State(st): State<AppState>) -> Json<Value> {
+    let (ws, smeta, _) = st.snapshot();
+    let none = BTreeMap::new();
+    let rules: Vec<Value> = ws
+        .sonar
+        .rules
+        .iter()
+        .map(|(k, params)| json!({"key": k, "severity": derive::severity(k, &none, &smeta, &st.0.kb), "params": params}))
+        .collect();
+    Json(json!({"name": ws.sonar.name, "origin": origin_str(ws.sonar_origin), "rules": rules}))
+}
+
+#[derive(Deserialize)]
+struct ProfileIn {
+    /// "complete": the current profile plus `rules`. "only": `rules` alone.
+    mode: String,
+    /// Sonar rules validated in My linter.
+    rules: Vec<String>,
+    /// Severity chosen per rule; a rule left out keeps the one of the config, else Sonar's default.
+    #[serde(default)]
+    levels: BTreeMap<String, String>,
+}
+
+/// Name of an exported profile; exporting twice does not stack the suffix.
+fn accord_name(name: &str) -> String {
+    match name {
+        "" => "Accord".into(),
+        n if n.ends_with(" (Accord)") => n.into(),
+        n => format!("{n} (Accord)"),
+    }
+}
+
+/// Profile made from My linter, and the `.clang-tidy` that goes with it. Nothing is stored: the current
+/// config does not change. The rules added go through the same conflicts and decisions as the others.
+async fn linter_profile(State(st): State<AppState>, body: Bytes) -> Res<Json<Value>> {
+    let q: ProfileIn = parse_json(&body)?;
+    if let Some(v) = q.levels.values().find(|v| !config::SEVERITIES.contains(&v.as_str())) {
+        return Err(bad(format!("Unknown severity: {v}")));
+    }
+    let (ws, smeta, _) = st.snapshot();
+    let (mut profile, name) = match q.mode.as_str() {
+        "complete" => (ws.sonar.clone(), accord_name(&ws.sonar.name)),
+        "only" => (SonarProfile::default(), "My linter".to_string()),
+        m => return Err(bad(format!("Unknown mode: {m}"))),
+    };
+    let mut unknown = vec![];
+    for k in &q.rules {
+        if let Some(params) = ws.sonar.rules.get(k) {
+            profile.rules.insert(k.clone(), params.clone());
+        } else if st.0.kb.sonar_rules_ui.iter().any(|r| &r.key == k) {
+            profile.rules.insert(k.clone(), BTreeMap::new());
+        } else {
+            unknown.push(k.clone()); // SonarQube would refuse the whole profile
+        }
+    }
+    profile.name = name.clone();
+    let tidy = if ws.tidy_origin == Origin::Loaded { Some(ws.tidy) } else { None };
+    let mut out = derive::complete(Some(profile), tidy, &st.0.kb);
+    out.decisions = ws.decisions;
+    let r = derive::resolve(&out);
+    let dropped: Vec<Value> = r.dropped.iter().map(|(rule, reason)| json!({"rule": rule, "reason": reason})).collect();
+    Ok(Json(json!({
+        "name": name,
+        "rules": r.sonar.len(),
+        "dropped": dropped,
+        "unknown": unknown,
+        "sonar": derive::export_sonar(&out, &name, &smeta, &q.levels, &st.0.kb),
+        "tidy": derive::export_tidy(&out),
+    })))
 }
 
 /// Excel has 16384 columns; far fewer make a usable sheet.
@@ -396,9 +473,16 @@ async fn linter_rows(State(st): State<AppState>, body: Bytes) -> Res<Json<Value>
         RowsIn::Table { columns, rows } => (Some(columns), rows),
     };
     let table = columns.map(|columns| LinterTable { columns, cells: rows.iter_mut().map(|r| std::mem::take(&mut r.cells)).collect() });
+    let (_, smeta, _) = st.snapshot();
     let rows: Vec<LinterRow> = rows
         .into_iter()
-        .map(|r| LinterRow { mine: r.mine, sonar: r.sonar, status: r.status, confidence: r.confidence, note: r.note })
+        .map(|r| {
+            let severity = match r.sonar.as_deref() {
+                Some(k) => derive::severity(k, &BTreeMap::from([(k.to_string(), r.level)]), &smeta, &st.0.kb),
+                None => String::new(),
+            };
+            LinterRow { mine: r.mine, sonar: r.sonar, status: r.status, confidence: r.confidence, note: r.note, severity }
+        })
         .collect();
     let n = rows.len();
     let mut g = st.data();
@@ -425,9 +509,9 @@ async fn export_tidy(State(st): State<AppState>) -> Response {
 }
 
 async fn export_sonar(State(st): State<AppState>) -> Response {
-    let ws = st.workspace();
-    let name = if ws.sonar.name.is_empty() { "Accord".to_string() } else { format!("{} (Accord)", ws.sonar.name) };
-    attachment("application/xml; charset=utf-8", "sonar-profile.xml", derive::export_sonar(&ws, &name).into_bytes())
+    let (ws, smeta, _) = st.snapshot();
+    let xml = derive::export_sonar(&ws, &accord_name(&ws.sonar.name), &smeta, &BTreeMap::new(), &st.0.kb);
+    attachment("application/xml; charset=utf-8", "sonar-profile.xml", xml.into_bytes())
 }
 
 async fn export_xlsx(State(st): State<AppState>) -> Response {

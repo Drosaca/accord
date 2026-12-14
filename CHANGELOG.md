@@ -8,8 +8,14 @@
 - My linter: import a CSV of in-house rules, whatever its columns. Delimiter and encoding are
   detected. Columns can be reordered, renamed, left out of the search or of the Excel export.
 - The Excel export of an imported CSV holds the kept columns, in the shown order, then the Sonar columns.
-- Export CSV: the imported file with the choices appended (`Accord: …` columns).
-- "Find matches" asks before replacing a list that already has decisions.
+- My linter saves itself in the browser, one save per list: load, rename, delete, or merge the choices of
+  a save into the current list, line by line. This replaces Export / Import session and Export CSV; a
+  session file exported earlier can still be opened with "Import CSV…".
+- Complete my config: My linter compared with the current Sonar profile (added, already present, missing),
+  a level per rule, then a Sonar profile and a `.clang-tidy` made from the result.
+- Sonar profile export: the severity, impacts, type, template and language of the loaded profile are kept.
+  Every rule used to be written as MAJOR. Rules without a severity in the config get Sonar's default.
+- Accord listens on port 27182 by default instead of a random one, so that the browser finds the saves again.
 
 ## 0.1.0 (2026-12-10)
 

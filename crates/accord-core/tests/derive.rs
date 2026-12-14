@@ -20,6 +20,10 @@ fn tidy(checks: &str) -> TidyConfig {
     TidyConfig { checks: checks.into(), ..Default::default() }
 }
 
+fn xml(ws: &accord_core::Workspace, name: &str) -> String {
+    derive::export_sonar(ws, name, &Default::default(), &BTreeMap::new(), &kb())
+}
+
 #[test]
 fn test_none_none_is_sonar_way_core() {
     let ws = derive::complete(None, None, &kb());
@@ -59,7 +63,7 @@ fn test_conflict_default_sonar_leads() {
     assert_eq!(ws.conflicts[0].pair, PAIR);
     let t = derive::export_tidy(&ws);
     assert!(t.contains("-modernize-macro-to-enum"), "{t}");
-    assert!(derive::export_sonar(&ws, "x").contains("<key>M23_338</key>"));
+    assert!(xml(&ws, "x").contains("<key>M23_338</key>"));
 }
 
 #[test]
@@ -68,14 +72,14 @@ fn test_decision_keep_both_respected() {
     ws.decisions.push(Decision { pair: PAIR.into(), choice: "both".into() });
     let t = derive::export_tidy(&ws);
     assert!(t.contains("modernize-macro-to-enum") && !t.contains("-modernize-macro-to-enum"), "{t}");
-    assert!(derive::export_sonar(&ws, "x").contains("<key>M23_338</key>"));
+    assert!(xml(&ws, "x").contains("<key>M23_338</key>"));
 }
 
 #[test]
 fn test_decision_tidy_drops_sonar() {
     let mut ws = conflicted();
     ws.decisions.push(Decision { pair: PAIR.into(), choice: "tidy".into() });
-    assert!(!derive::export_sonar(&ws, "x").contains("M23_338"));
+    assert!(!xml(&ws, "x").contains("M23_338"));
     assert!(!derive::export_tidy(&ws).contains("-modernize-macro-to-enum"));
 }
 
@@ -132,7 +136,7 @@ fn test_export_sonar_params_and_escape() {
     let mut p = profile(&["cpp:S107"]);
     p.rules.get_mut("cpp:S107").unwrap().insert("max".into(), "7<8".into());
     let ws = derive::complete(Some(p), Some(tidy("-*")), &kb());
-    let x = derive::export_sonar(&ws, "A&B");
+    let x = xml(&ws, "A&B");
     assert!(x.contains("<name>A&amp;B</name>"));
     assert!(x.contains("<repositoryKey>cpp</repositoryKey><key>S107</key>"));
     assert!(x.contains("<parameter><key>max</key><value>7&lt;8</value></parameter>"));
@@ -206,4 +210,43 @@ fn test_conflict_reason_uses_the_example_wording() {
     let ws = derive::complete(Some(profile(&["cpp:S787", "cpp:S1708"])), Some(tidy("-*")), &kb());
     let c = ws.conflicts.iter().find(|c| c.pair == "cpp:S787|cpp:S1708").expect("S787/S1708 conflict");
     assert_eq!(c.reason, "conflit, aucun exemple satisfaisant les deux règles n'a été fourni s787-s1708-comment-style");
+}
+
+fn rule_xml<'a>(xml: &'a str, key: &str) -> &'a str {
+    let at = xml.find(&format!("<key>{key}</key>")).unwrap();
+    &xml[at..at + xml[at..].find("</rule>").unwrap()]
+}
+
+#[test]
+fn test_export_sonar_keeps_everything_the_profile_says() {
+    let src = "<profile><name>P</name><language>c</language><rules>\
+        <rule><repositoryKey>cpp</repositoryKey><key>S107</key><type>CODE_SMELL</type><priority>INFO</priority><impacts>\
+        <impact><softwareQuality>MAINTAINABILITY</softwareQuality><severity>INFO</severity></impact>\
+        <impact><softwareQuality>SECURITY</softwareQuality><severity>LOW</severity></impact></impacts><parameters/></rule>\
+        <rule><repositoryKey>cpp</repositoryKey><key>mine</key><name>a &lt; b</name><templateKey>S124</templateKey>\
+        <priority>BLOCKER</priority><parameters/></rule></rules></profile>";
+    let (p, meta) = accord_core::config::read_sonar_full(src).unwrap();
+    let ws = derive::complete(Some(p.clone()), Some(tidy("-*")), &kb());
+    let out = derive::export_sonar(&ws, "P", &meta, &BTreeMap::new(), &kb());
+    assert_eq!(accord_core::config::read_sonar_full(&out).unwrap(), (p, meta.clone()), "{out}");
+
+    // a chosen level wins, and moves the impact of the rule's own quality only
+    let levels = BTreeMap::from([("cpp:S107".to_string(), "CRITICAL".to_string())]);
+    let out = derive::export_sonar(&ws, "P", &meta, &levels, &kb());
+    let r = rule_xml(&out, "S107");
+    assert!(r.contains("<priority>CRITICAL</priority>"), "{r}");
+    assert!(r.contains("MAINTAINABILITY</softwareQuality><severity>HIGH<") && r.contains("SECURITY</softwareQuality><severity>LOW<"), "{r}");
+    assert!(rule_xml(&out, "mine").contains("<priority>BLOCKER</priority>"));
+}
+
+#[test]
+fn test_export_sonar_default_severity_is_the_one_of_the_rule() {
+    let k = kb();
+    let ws = derive::complete(None, None, &k);
+    let out = xml(&ws, "P");
+    let (_, meta) = accord_core::config::read_sonar_full(&out).unwrap();
+    for (key, info) in &meta.rules {
+        let want = &k.sonar_rules_ui.iter().find(|r| &r.key == key).unwrap().severity;
+        assert_eq!(&info.severity, want, "{key}");
+    }
 }

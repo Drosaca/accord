@@ -14,6 +14,7 @@ const ANALYSE_JS: &str = include_str!("../ui/analyse.js");
 const CSV_JS: &str = include_str!("../ui/csv.js");
 const DATA_JS: &str = include_str!("../ui/data.js");
 const DATA_CSS: &str = include_str!("../ui/data.css");
+const SAVES_JS: &str = include_str!("../ui/saves.js");
 const LINTER_JS: &str = include_str!("../ui/linter.js");
 
 fn asset(ct: &'static str, body: &'static str) -> impl IntoResponse {
@@ -31,10 +32,15 @@ fn app(state: api::AppState) -> Router {
         .route("/csv.js", get(|| async { asset("text/javascript; charset=utf-8", CSV_JS) }))
         .route("/data.js", get(|| async { asset("text/javascript; charset=utf-8", DATA_JS) }))
         .route("/data.css", get(|| async { asset("text/css; charset=utf-8", DATA_CSS) }))
+        .route("/saves.js", get(|| async { asset("text/javascript; charset=utf-8", SAVES_JS) }))
         .route("/linter.js", get(|| async { asset("text/javascript; charset=utf-8", LINTER_JS) }))
         .merge(api::router(state))
         .layer(axum::middleware::from_fn(api::local_only))
 }
+
+/// Port used unless `--port` is given. The browser keeps the My linter saves per address, port included:
+/// a port that changed at each start would hide them.
+const DEFAULT_PORT: u16 = 27182;
 
 /// Bind on loopback only; port 0 picks a free port.
 async fn bind_local(port: u16) -> std::io::Result<tokio::net::TcpListener> {
@@ -60,14 +66,14 @@ fn open_browser(url: &str) {
 
 #[tokio::main]
 async fn main() {
-    let mut port = 0u16;
+    let mut port = None;
     let mut browser = true;
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         match a.as_str() {
             "--no-browser" => browser = false,
             "--port" => match args.next().and_then(|v| v.parse().ok()) {
-                Some(p) => port = p,
+                Some(p) => port = Some(p),
                 None => {
                     eprintln!("--port expects a port number");
                     std::process::exit(2);
@@ -79,7 +85,18 @@ async fn main() {
             }
         }
     }
-    let listener = match bind_local(port).await {
+    let bound = match port {
+        Some(p) => bind_local(p).await,
+        None => match bind_local(DEFAULT_PORT).await {
+            Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => {
+                eprintln!("Port {DEFAULT_PORT} is in use (is Accord already running?): using a free port.");
+                eprintln!("Your My linter saves are only visible at http://127.0.0.1:{DEFAULT_PORT}/.");
+                bind_local(0).await
+            }
+            r => r,
+        },
+    };
+    let listener = match bound {
         Ok(l) => l,
         Err(e) => {
             eprintln!("Could not open the port: {e}");

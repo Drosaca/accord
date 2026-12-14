@@ -469,3 +469,51 @@ async fn test_links_flag_the_active_rules_of_the_current_config() {
     upload(&a, "/api/tidy", "Checks: '-*,modernize-use-auto'\n").await;
     assert_eq!(active(&get_json(&a, "/api/links").await), ["cpp:S787", "modernize-use-auto"]);
 }
+
+async fn profile_of(a: &axum::Router, body: Value) -> Value {
+    let (s, _, b) = send(a.clone(), req("POST", "/api/linter/profile", "application/json", &body.to_string())).await;
+    assert_eq!(s, StatusCode::OK, "{}", String::from_utf8_lossy(&b));
+    serde_json::from_slice(&b).unwrap()
+}
+
+fn rule_of<'a>(xml: &'a str, key: &str) -> Option<&'a str> {
+    let at = xml.find(&format!("<key>{key}</key>"))?;
+    Some(&xml[at..at + xml[at..].find("</rule>")?])
+}
+
+#[tokio::test]
+async fn linter_profile_completes_the_config_or_stands_alone() {
+    let a = app();
+    upload(&a, "/api/sonar", "<profile><name>Team</name><language>cpp</language><rules>\
+        <rule><repositoryKey>cpp</repositoryKey><key>S107</key><priority>INFO</priority><parameters><parameter><key>max</key><value>5</value></parameter></parameters></rule>\
+        <rule><repositoryKey>cpp</repositoryKey><key>S134</key><priority>BLOCKER</priority><parameters/></rule></rules></profile>").await;
+    let cur = get_json(&a, "/api/sonar/profile").await;
+    assert_eq!((cur["name"].as_str(), cur["rules"][0]["severity"].as_str()), (Some("Team"), Some("INFO")));
+
+    let ask = |mode: &str, levels: Value| json!({"mode": mode, "rules": ["cpp:S107", "cpp:S907", "cpp:Znope"], "levels": levels});
+    let v = profile_of(&a, ask("complete", json!({}))).await;
+    let x = v["sonar"].as_str().unwrap();
+    assert_eq!((v["name"].as_str(), v["rules"].as_u64(), &v["unknown"]), (Some("Team (Accord)"), Some(3), &json!(["cpp:Znope"])));
+    // nothing chosen: the severity of the config wins, its parameters stay
+    let r = rule_of(x, "S107").unwrap();
+    assert!(r.contains("<priority>INFO</priority>") && r.contains("<value>5</value>"), "{r}");
+    assert!(rule_of(x, "S134").unwrap().contains("BLOCKER") && rule_of(x, "S907").is_some());
+
+    let v = profile_of(&a, ask("only", json!({"cpp:S107": "CRITICAL"}))).await;
+    let x = v["sonar"].as_str().unwrap();
+    assert_eq!((v["name"].as_str(), v["rules"].as_u64()), (Some("My linter"), Some(2)));
+    let r = rule_of(x, "S107").unwrap();
+    assert!(r.contains("<priority>CRITICAL</priority>") && r.contains("<value>5</value>"), "{r}");
+    assert!(rule_of(x, "S134").is_none());
+
+    // the current config did not change
+    assert_eq!(get_json(&a, "/api/state").await["sonar"]["rules"], 2);
+    for bad in [json!({"mode": "x", "rules": []}), ask("only", json!({"cpp:S107": "HIGH"}))] {
+        let (s, _, _) = send(a.clone(), req("POST", "/api/linter/profile", "application/json", &bad.to_string())).await;
+        assert_eq!(s, StatusCode::BAD_REQUEST);
+    }
+    // loading the result as the config, then exporting, does not stack the suffix
+    let v = profile_of(&a, ask("complete", json!({}))).await;
+    upload(&a, "/api/sonar", v["sonar"].as_str().unwrap()).await;
+    assert!(get_text(&a, "/api/export/sonar").await.contains("<name>Team (Accord)</name>"));
+}

@@ -10,6 +10,7 @@ fn row(mine: &str, sonar: Option<&str>, status: &str) -> LinterRow {
         status: status.into(),
         confidence: "high".into(),
         note: String::new(),
+        severity: String::new(),
     }
 }
 

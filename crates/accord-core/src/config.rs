@@ -23,13 +23,30 @@ pub struct SonarMeta {
     pub duplicates: BTreeMap<String, usize>,
     /// Custom rules created from a template rule: rule key -> template key (always `repo:key`).
     pub templates: BTreeMap<String, String>,
+    /// Language of the profile as written ("cpp" or "c"; empty when no file was read).
+    pub language: String,
+    /// What each `<rule>` says besides its key and parameters, so that an export loses nothing.
+    pub rules: BTreeMap<String, RuleInfo>,
 }
 
-#[derive(Debug, Default)]
-struct El {
-    name: String,
-    text: String,
-    children: Vec<El>,
+/// Severity of a rule in the profile, and the elements Accord does not interpret (`type`, `impacts`,
+/// `name`, `templateKey`, `description`…).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct RuleInfo {
+    /// `<priority>` when it is one of `SEVERITIES`, else empty.
+    pub severity: String,
+    pub extra: Vec<El>,
+}
+
+/// Severities of a Sonar rule, highest first.
+pub const SEVERITIES: [&str; 5] = ["BLOCKER", "CRITICAL", "MAJOR", "MINOR", "INFO"];
+
+/// XML element, reduced to what profile backups use (no attributes).
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct El {
+    pub name: String,
+    pub text: String,
+    pub children: Vec<El>,
 }
 
 impl El {
@@ -40,6 +57,20 @@ impl El {
     fn child_text(&self, name: &str) -> &str {
         self.child(name).map(|c| c.text.as_str()).unwrap_or("")
     }
+    /// The element as XML; the spacing between child elements is not kept.
+    pub fn to_xml(&self) -> String {
+        let inner = if self.children.is_empty() {
+            escape(&self.text)
+        } else {
+            self.children.iter().map(El::to_xml).collect()
+        };
+        format!("<{0}>{inner}</{0}>", self.name)
+    }
+}
+
+/// Text content escaped for XML.
+pub fn escape(v: &str) -> String {
+    v.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
 }
 
 fn contains_doctype(raw: &str) -> bool {
@@ -169,7 +200,7 @@ pub fn read_sonar_full(xml: &str) -> Result<(SonarProfile, SonarMeta), String> {
         return Err(format!("Langage de profil non pris en charge : « {language} » (attendu : cpp ou c)"));
     }
     let mut profile = SonarProfile { name, rules: BTreeMap::new() };
-    let mut meta = SonarMeta::default();
+    let mut meta = SonarMeta { language: language.to_string(), ..SonarMeta::default() };
     let mut seen: BTreeMap<String, usize> = BTreeMap::new();
     for rules in root.children.iter().filter(|c| c.name == "rules") {
         for rule in rules.children.iter().filter(|c| c.name == "rule") {
@@ -191,6 +222,15 @@ pub fn read_sonar_full(xml: &str) -> Result<(SonarProfile, SonarMeta), String> {
             *seen.entry(full.clone()).or_insert(0) += 1;
             profile.rules.insert(full.clone(), params);
             meta.templates.remove(&full);
+            let severity = rule.child_text("priority").trim().to_uppercase();
+            let known = ["repositoryKey", "key", "priority", "parameters"];
+            meta.rules.insert(
+                full.clone(),
+                RuleInfo {
+                    severity: if SEVERITIES.contains(&severity.as_str()) { severity } else { String::new() },
+                    extra: rule.children.iter().filter(|c| !known.contains(&c.name.as_str())).cloned().collect(),
+                },
+            );
             let template = rule.child_text("templateKey").trim();
             if !template.is_empty() {
                 let t = if template.contains(':') { template.to_string() } else { format!("{repo}:{template}") };

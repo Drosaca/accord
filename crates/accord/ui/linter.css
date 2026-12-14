@@ -139,3 +139,48 @@
   #linter .lt-table .lt-pcell { position: static; width: 300px; min-width: 300px; }
   #linter .lt-table th.lt-pcell { position: sticky; right: auto; }
 }
+
+/* saves */
+#linter .lt-saved { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+#linter .lt-saved.is-bad { color: var(--bad); font-weight: 600; }
+.lt-picker.lt-saves { width: min(680px, 94vw); height: fit-content; max-height: 82vh; }
+.lt-sv-list { display: flex; flex-direction: column; overflow: auto; padding: 8px 20px 16px; }
+#linter .lt-sv-list { padding: 8px 0 0; }
+.lt-sv { display: flex; align-items: center; gap: 8px; padding: 10px 0; }
+.lt-sv + .lt-sv { border-top: 1px solid var(--line); }
+.lt-sv-text { flex: 1; min-width: 0; }
+.lt-sv-name { font-weight: 600; overflow-wrap: anywhere; }
+.lt-sv input.lt-sv-name { width: 100%; padding: 2px 6px; margin-left: -7px; border-color: transparent; background: transparent; border-radius: 6px; }
+.lt-sv input.lt-sv-name:hover { border-color: var(--line); }
+.lt-sv-info { color: var(--muted); font-size: 13px; }
+.lt-picker .lt-none { color: var(--muted); padding: 10px 0; }
+.lt-sv .lt-sm { padding: 5px 14px; font-size: 13px; }
+
+/* My linter compared with the config: green added, blue already present, orange missing */
+.lt-picker.lt-compare { width: min(1240px, 96vw); height: min(90vh, 940px); }
+.lt-cp-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.lt-cp-tiles .stat { padding: 10px 14px; }
+.lt-cp-tiles .stat-n { font-size: 26px; }
+.lt-cp-tiles .stat-l { font-weight: 600; }
+.lt-cp-hint { font-size: 12.5px; color: var(--muted); }
+.lt-cp-row { display: flex; align-items: center; gap: 10px; padding-right: 10px; border-left: 4px solid var(--tone); border-radius: 8px; margin-bottom: 6px; background: var(--bg); }
+.lt-cp-row.tone-ok { --tone: var(--ok); }
+.lt-cp-row.tone-info { --tone: var(--info); }
+.lt-cp-row.tone-warn { --tone: var(--warn); }
+.lt-cp-row.is-sel { box-shadow: inset 0 0 0 2px var(--accent); }
+.lt-cp-row.is-out .lt-cp-open { opacity: .5; }
+.lt-cp-open { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.lt-cp-open:hover { background: var(--hover); }
+.lt-cp-open:focus-visible { outline-offset: -2px; }
+.lt-cp-open .lt-pk-rmeta { align-items: center; }
+.lt-cp-sum { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+.lt-cp-level { flex: none; width: 168px; font-size: 13px; padding: 5px 8px; }
+.lt-cp-level.is-set { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.lt-cp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.lt-cp-foot .segmented { margin: 0; }
+.lt-cp-result { flex: 1; min-width: 180px; font-size: 13px; color: var(--muted); }
+@media (max-width: 760px) {
+  .lt-cp-row { flex-wrap: wrap; padding-bottom: 8px; }
+  .lt-cp-level { margin-left: 12px; }
+  .lt-cp-hint { display: none; }
+}

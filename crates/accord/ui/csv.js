@@ -1,7 +1,7 @@
-/* Accord CSV import: reading, writing and column layout. Pure functions, no DOM. */
+/* Accord CSV import: reading and column layout. Pure functions, no DOM. */
 (function (root) {
   'use strict';
-  // Columns added to the CSV export; the prefix is how a re-imported file recognises them.
+  // Columns of the CSV files exported by earlier versions, recognised when such a file is imported.
   var PREFIX = 'Accord: ';
   var ADDED = ['Sonar rule', 'Sonar title', 'Status', 'Confidence'].map(function (n) { return PREFIX + n; });
 
@@ -70,16 +70,6 @@
     return { delim: delim, records: records };
   }
 
-  function stringify(records, delim) {
-    var d = delim || ';';
-    return records.map(function (r) {
-      return r.map(function (c) {
-        c = String(c == null ? '' : c);
-        return c.indexOf(d) >= 0 || /["\r\n]/.test(c) || /^\s|\s$/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c;
-      }).join(d);
-    }).join('\r\n') + '\r\n';
-  }
-
   // ---- Table: the file as read, plus how its columns are shown ----
   // { name, delim, header, records, cols: [{ src, label, search, keep }] }, cols in display order.
   function label(records, header, src) { return (header && records[0][src].trim()) || 'Column ' + (src + 1); }
@@ -138,16 +128,7 @@
     return main >= 0 ? main : best;
   }
 
-  // The file as it was read, with the choices appended. Answers of an earlier export are replaced.
-  // choices: [[rule, title, status, confidence]] in row order.
-  function enriched(t, choices) {
-    var src = t.records[0].map(function (_, i) { return i; }).filter(function (i) { return !isAdded(t, i); });
-    var pick = function (r) { return src.map(function (i) { return r[i]; }); };
-    var body = rows(t).map(function (r, i) { return pick(r).concat(choices[i]); });
-    return '﻿' + stringify(t.header ? [pick(t.records[0]).concat(ADDED)].concat(body) : body, t.delim);
-  }
-
-  // Table read back from a saved session; null when it is unusable.
+  // Table read back from a save; null when it is unusable.
   function restore(o) {
     if (!o || !Array.isArray(o.records) || !o.records.length || !Array.isArray(o.cols)) return null;
     var width = Array.isArray(o.records[0]) ? o.records[0].length : 0;
@@ -160,8 +141,8 @@
       cols: cols.map(function (c) { return { src: c.src, label: String(c.label || ''), search: !!c.search, keep: !!c.keep }; }) };
   }
 
-  var api = { ADDED: ADDED, decode: decode, parse: parse, detect: detect, read: read, stringify: stringify, table: table, rows: rows,
-    setCol: setCol, moveCol: moveCol, setHeader: setHeader, searchRows: searchRows, kept: kept, mainCol: mainCol, enriched: enriched, restore: restore };
+  var api = { ADDED: ADDED, decode: decode, parse: parse, detect: detect, read: read, table: table, rows: rows,
+    setCol: setCol, moveCol: moveCol, setHeader: setHeader, searchRows: searchRows, kept: kept, mainCol: mainCol, restore: restore };
   if (root.document) root.AccordCsv = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

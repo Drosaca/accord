@@ -101,6 +101,8 @@ code, pre, .mono { font-family: var(--mono); font-size: 13px; }
 .tile.drop.loaded .tile-check { display: grid; }
 .tiles { display: flex; flex-direction: column; gap: 12px; }
 .tile.link { flex-direction: row; align-items: center; padding: 18px 20px; }
+button.tile { font: inherit; text-align: left; cursor: pointer; }
+.tile-title strong { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
 .tile.link:hover { background: var(--hover); border-color: var(--accent); }
 .tile.link:active { transform: scale(.995); }
 .tile.link:focus-visible { box-shadow: 0 0 0 3px var(--ring); outline: none; }

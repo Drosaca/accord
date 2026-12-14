@@ -1,4 +1,4 @@
-// CSV import, column layout and exports of My linter (pure functions, no browser).
+// CSV import, column layout and Excel export of My linter (pure functions, no browser).
 const assert = require('assert');
 const C = require('../csv.js');
 const L = require('../linter.js');
@@ -20,10 +20,6 @@ eq(C.read(bytes('a;b;c\n1;2\n3;say "hi";4\n')).records, [['a', 'b', 'c'], ['1', 
 assert.throws(() => C.read(bytes('a;b\n1;"open\n2;3\n')), /line 2/);
 assert.throws(() => C.read(bytes('\n \n')), /empty/);
 assert.throws(() => C.read(bytes('PK\x03\x04', 'latin1')), /save it as CSV/);
-
-// writing is the inverse of reading
-const nasty = [['a;b', 'say "x"'], ['l1\nl2', ' pad '], ['é', '']];
-eq(C.parse(C.stringify(nasty, ';'), ';'), nasty);
 
 // columns: rename, move, untick, header on and off
 const file = 'Id;Exigence;Domaine\nR1;Ne pas utiliser goto;Style\nR2;Les classes en PascalCase;Nommage\n';
@@ -62,24 +58,16 @@ const p = L.buildPayload(s);
 eq(p.columns, ['Règle', 'Domaine']);
 eq([p.rows[0].cells, p.rows[0].sonar, p.rows[0].status], [['Ne pas utiliser goto', 'Style'], 'cpp:S907', 'validated']);
 
-// CSV: the file as imported (names, order and every column), then the choices
-const out = L.buildCsv(s);
-eq(C.read(bytes(out)).records, [
-  ['Id', 'Exigence', 'Domaine', ...C.ADDED],
-  ['R1', 'Ne pas utiliser goto', 'Style', 'cpp:S907', 'No goto', 'validated', 'high'],
-  ['R2', 'Les classes en PascalCase', 'Nommage', '', '', 'no equivalent', '']]);
-// importing it again starts from zero: old answers are not searched with, and are replaced on export
-const t2 = C.table('b.csv', C.read(bytes(out)));
-eq(t2.cols.filter(c => c.search).map(c => c.label), ['Id', 'Exigence', 'Domaine']);
-const s2 = L.reduce(L.empty(), { type: 'table', table: t2 });
-assert.strictEqual(L.decided(s2), 0);
-eq(C.read(bytes(L.buildCsv(s2))).records[0], ['Id', 'Exigence', 'Domaine', ...C.ADDED]);
+// a file exported by an earlier version: its old answers are not searched with
+const t2 = C.table('b.csv', C.read(bytes('Id;Exigence;' + C.ADDED.join(';') + '\nR1;Ne pas utiliser goto;cpp:S907;No goto;validated;high\n')));
+eq(t2.cols.filter(c => c.search).map(c => c.label), ['Id', 'Exigence']);
 
-// saved session: the table comes back; a damaged one is refused
-eq(L.parse(L.serialise(s)).table, s.table);
-eq(L.buildPayload(L.parse(L.serialise(s))), p);
-const broken = JSON.parse(L.serialise(s)); broken.table.cols.pop();
-assert.throws(() => L.parse(JSON.stringify(broken)), /invalid session/);
+// a save: the table comes back; a damaged one is refused
+const copy = x => JSON.parse(JSON.stringify(x));
+eq(L.revive(copy(L.snapshot(s))).table, s.table);
+eq(L.buildPayload(L.revive(copy(L.snapshot(s)))), p);
+const broken = copy(L.snapshot(s)); broken.table.cols.pop();
+assert.throws(() => L.revive(broken), /cannot be read/);
 // pasting rules afterwards leaves the table
 assert.strictEqual(L.reduce(s, { type: 'split', raw: 'x', rules: ['x'] }).table, undefined);
 console.log('csv ok');
